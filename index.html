@@ -292,6 +292,89 @@
       transform: scale(0.96);
     }
 
+    /* =========================================================================
+       TOP ADVERTISEMENT CAROUSEL (320 × 80 px recommended / 4:1 ratio)
+    ========================================================================= */
+    .ad-carousel-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ad-viewport {
+      width: 100%;
+      height: 80px; /* Standard 320x80 mobile banner height */
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: var(--bg-card);
+      border: 1.5px dashed var(--border-subtle);
+      position: relative;
+      touch-action: pan-y;
+    }
+
+    .ad-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .ad-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px 14px;
+      user-select: none;
+    }
+
+    .ad-badge {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background-color: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .ad-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .ad-dot {
+      width: 7px;
+      height: 7px;
+      padding: 0;
+      border-radius: 9999px;
+      border: none;
+      background-color: var(--border-subtle);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .ad-dot.active {
+      width: 18px;
+      background-color: var(--accent);
+    }
+
     /* Single-line horizontally scrollable 9-theme switcher */
     .theme-strip {
       display: flex;
@@ -507,6 +590,45 @@
 
     .cat-filter-strip::-webkit-scrollbar-thumb:hover {
       background-color: var(--accent);
+    }
+
+    /* Single-Category Horizontally Scrollable Carousel */
+    .categories-carousel {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      gap: 12px;
+      padding-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-subtle) transparent;
+    }
+
+    .categories-carousel::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .categories-carousel::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .categories-carousel::-webkit-scrollbar-thumb {
+      background-color: var(--border-subtle);
+      border-radius: 9999px;
+    }
+
+    .categories-carousel::-webkit-scrollbar-thumb:hover {
+      background-color: var(--accent);
+    }
+
+    .category-slide-card {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
     }
 
     .cat-pill {
@@ -783,6 +905,15 @@
   <div class="w-full max-w-2xl px-4 py-5 sm:py-7 flex flex-col gap-5">
     <!-- Persistent Top Header -->
     <header class="flex flex-col gap-3">
+      <!-- Auto-Rotating Advertisement Space (10 Slides + Swipe + 10 Dots) -->
+      <section class="ad-carousel-wrap" aria-label="Sponsored advertisements">
+        <div id="ad-viewport" class="ad-viewport">
+          <span class="ad-badge">AD</span>
+          <div id="ad-track" class="ad-track"></div>
+        </div>
+        <div id="ad-dots" class="ad-dots" role="tablist" aria-label="Advertisement slides"></div>
+      </section>
+
       <!-- Single-line horizontally scrollable 9 Theme Switcher Pills -->
       <nav class="theme-strip" aria-label="Color theme switcher">
         <button type="button" class="theme-pill" data-set-theme="dark">
@@ -890,7 +1021,7 @@
       <!-- 4-Row Horizontally Scrollable Category Filter Cloud -->
       <nav id="hub-filter-strip" class="cat-filter-strip" aria-label="Category filter"></nav>
 
-      <!-- All 40 Categories Directory -->
+      <!-- All 40 Categories (One visible at a time, horizontal scroll) -->
       <div id="categories-section" class="flex flex-col gap-3 pt-1">
         <div class="flex items-center justify-between">
           <h2 id="categories-section-title" class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">
@@ -898,7 +1029,10 @@
           </h2>
           <span id="categories-count-badge" class="text-xs font-semibold" style="color: var(--text-secondary);"></span>
         </div>
-        <div id="hub-categories-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+        <div id="hub-categories-grid" class="categories-carousel" aria-label="Categories carousel"></div>
+        <p class="text-center text-[11px]" style="color: var(--text-muted);">
+          Swipe or scroll horizontally to browse other categories →
+        </p>
       </div>
     </main>
 
@@ -910,7 +1044,7 @@
         <div id="start-quiz-icon" class="text-5xl">🍜</div>
         <div>
           <h2 id="start-quiz-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--text-primary);">
-            Food &amp; Dining Essentials
+            Food & Dining Essentials
           </h2>
           <p id="start-quiz-meta" class="text-sm mt-1" style="color: var(--text-secondary);">
             100 rapid tap-choice vocabulary cards
@@ -1077,6 +1211,94 @@
       const THEME_STORAGE_KEY = "korean_vocab_hub_theme";
       const PROGRESS_STORAGE_KEY = "vocab_hub_progress_v1";
       const VALID_THEMES = ["dark", "light", "peach", "mint", "lavender", "sky", "rose", "butter", "sage"];
+
+      // =========================================================================
+      // TOP ADVERTISEMENT CAROUSEL (10 Placeholder Ads, Auto-On + Swipe + Dots)
+      // =========================================================================
+      const AD_COUNT = 10;
+      const AD_INTERVAL_MS = 4000;
+      const adViewport = document.getElementById("ad-viewport");
+      const adTrack = document.getElementById("ad-track");
+      const adDotsContainer = document.getElementById("ad-dots");
+      let currentAdIndex = 0;
+      let adTimer = null;
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      function initAdCarousel() {
+        adTrack.innerHTML = "";
+        adDotsContainer.innerHTML = "";
+
+        for (let i = 0; i < AD_COUNT; i++) {
+          const slide = document.createElement("div");
+          slide.className = "ad-slide";
+          slide.innerHTML =
+            '<div class="text-xs sm:text-sm font-bold tracking-tight" style="color: var(--text-primary);">' +
+              'Ad Space ' + (i + 1) + ' of ' + AD_COUNT + ' · Placeholder Banner' +
+            '</div>' +
+            '<div class="text-[10px] sm:text-[11px] font-medium mt-0.5" style="color: var(--text-muted);">' +
+              'Recommended size: 320 × 80 px (4:1 ratio) · Retina @2x: 640 × 160 px' +
+            '</div>';
+          adTrack.appendChild(slide);
+
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "ad-dot" + (i === 0 ? " active" : "");
+          dot.setAttribute("role", "tab");
+          dot.setAttribute("aria-label", "View advertisement " + (i + 1));
+          dot.setAttribute("aria-selected", i === 0 ? "true" : "false");
+          dot.addEventListener("click", () => {
+            goToAd(i);
+            restartAdTimer();
+          });
+          adDotsContainer.appendChild(dot);
+        }
+
+        // Touch swipe support for mobile users
+        adViewport.addEventListener("touchstart", (e) => {
+          touchStartX = e.changedTouches[0].screenX;
+          clearInterval(adTimer);
+        }, { passive: true });
+
+        adViewport.addEventListener("touchend", (e) => {
+          touchEndX = e.changedTouches[0].screenX;
+          const diff = touchStartX - touchEndX;
+          if (Math.abs(diff) > 36) {
+            if (diff > 0) {
+              goToAd((currentAdIndex + 1) % AD_COUNT);
+            } else {
+              goToAd((currentAdIndex - 1 + AD_COUNT) % AD_COUNT);
+            }
+          }
+          restartAdTimer();
+        }, { passive: true });
+
+        startAdTimer();
+      }
+
+      function goToAd(index) {
+        currentAdIndex = index;
+        adTrack.style.transform = "translateX(-" + (currentAdIndex * 100) + "%)";
+        const dots = adDotsContainer.querySelectorAll(".ad-dot");
+        dots.forEach((dot, idx) => {
+          const isActive = idx === currentAdIndex;
+          dot.classList.toggle("active", isActive);
+          dot.setAttribute("aria-selected", isActive ? "true" : "false");
+        });
+      }
+
+      function startAdTimer() {
+        clearInterval(adTimer);
+        adTimer = setInterval(() => {
+          goToAd((currentAdIndex + 1) % AD_COUNT);
+        }, AD_INTERVAL_MS);
+      }
+
+      function restartAdTimer() {
+        startAdTimer();
+      }
+
+      initAdCarousel();
 
       // State
       let activeCategoryFilter = "all";
@@ -1266,7 +1488,7 @@
       }
       applyTheme(savedTheme);
 
-      // Render Hub Filter Pills + All 40 Categories Grid
+      // Render Hub Filter Pills + Single-Category Horizontal Carousel
       function renderHub(options) {
         const opts = options || {};
         const triggerHighlight = Boolean(opts.triggerHighlight);
@@ -1335,7 +1557,7 @@
           hubFilterStrip.appendChild(pill);
         });
 
-        // 2. All 40 Categories Directory Grid
+        // 2. All 40 Categories Horizontal Carousel (one card per view)
         const filteredCategories = MASTER_CATEGORIES.filter((cat) => {
           const matchesFilter = activeCategoryFilter === "all" || cat.id === activeCategoryFilter;
           if (!matchesFilter) return false;
@@ -1351,10 +1573,11 @@
         }
         categoriesCountBadge.textContent = filteredCategories.length + " of " + MASTER_CATEGORIES.length;
         hubCategoriesGrid.innerHTML = "";
+        hubCategoriesGrid.scrollLeft = 0;
 
         if (filteredCategories.length === 0) {
           hubCategoriesGrid.innerHTML =
-            '<div class="app-card p-5 text-center text-sm sm:col-span-2 md:col-span-3" style="color: var(--text-secondary);">' +
+            '<div class="app-card category-slide-card p-5 text-center text-sm" style="color: var(--text-secondary);">' +
             'No categories or quizzes match your search.' +
             '</div>';
           return;
@@ -1371,7 +1594,7 @@
           const totalWords = readyQuizzes.reduce((sum, item) => sum + item.words.length, 0);
 
           const card = document.createElement("div");
-          card.className = "app-card p-4 flex flex-col gap-3";
+          card.className = "app-card category-slide-card p-4 flex flex-col gap-3";
           if (hasReadyQuiz) {
             card.style.borderColor = "var(--accent)";
           }
@@ -1385,7 +1608,7 @@
             const matchAttr = quizIsMatch ? ' data-search-hit="true"' : "";
             if (quiz.isPlaceholder) {
               quizListHtml +=
-                '<button type="button" class="cat-quiz-btn placeholder"' + matchAttr + ' data-placeholder-quiz="' + quiz.title.replace(/"/g, "&quot;") + '">' +
+                '<button type="button" class="cat-quiz-btn placeholder"' + matchAttr + ' data-placeholder-quiz="' + quiz.title.replace(/"/g, """) + '">' +
                 '<span class="truncate">' + quiz.title + '</span>' +
                 '<span class="soon-badge">Soon</span>' +
                 '</button>';
