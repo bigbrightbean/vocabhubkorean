@@ -786,7 +786,7 @@
       background-color: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
-      font-size: 0.72rem;
+      font-size: 0.845rem;
       font-weight: 600;
       line-height: 1.15;
       cursor: pointer;
@@ -983,13 +983,7 @@
       50% { transform: scale(1.18); }
     }
 
-    .star-animated {
-      display: inline-block;
-      animation: starPulseSpin 1.8s ease-in-out infinite;
-      transform-origin: center;
-      margin-left: 4px;
-      filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.55));
-    }
+
 
     /* Audio TTS buttons (Speaker = 1x, Ear = 2x) */
     .tts-controls {
@@ -1116,9 +1110,18 @@
     }
 
 
-    @keyframes fireBlaze {
-      0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 4px rgba(251, 146, 60, 0.75)); }
-      50% { transform: translateY(-2px) scale(1.18); filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.95)); }
+    @keyframes classicFireFlicker {
+      0% { transform: scale(1) rotate(-3deg); filter: drop-shadow(0 0 4px rgba(251, 146, 60, 0.7)); }
+      25% { transform: scale(1.12, 1.18) rotate(3deg); filter: drop-shadow(0 -2px 9px rgba(249, 115, 22, 0.95)); }
+      50% { transform: scale(0.96, 1.08) rotate(-2deg); filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.85)); }
+      75% { transform: scale(1.14, 1.1) rotate(2.5deg); filter: drop-shadow(0 -1px 10px rgba(250, 204, 21, 0.9)); }
+      100% { transform: scale(1) rotate(-3deg); filter: drop-shadow(0 0 4px rgba(251, 146, 60, 0.7)); }
+    }
+    @keyframes classicStarPop {
+      0% { transform: scale(0.4) rotate(-28deg); opacity: 0.4; }
+      45% { transform: scale(1.32) rotate(12deg); opacity: 1; }
+      70% { transform: scale(0.92) rotate(-6deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
     }
     .flame-slot {
       display: inline-flex;
@@ -1134,7 +1137,14 @@
     }
     .flame-slot.lit {
       opacity: 1;
-      animation: fireBlaze 1.15s ease-in-out infinite;
+      animation: classicFireFlicker 0.85s steps(4, end) infinite;
+    }
+    .star-animated {
+      display: inline-block;
+      animation: classicStarPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both, starPulseSpin 2.4s ease-in-out 0.7s infinite;
+      transform-origin: center;
+      margin-left: 4px;
+      filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.75));
     }
     .icon-action-btn {
       display: inline-flex;
@@ -1166,15 +1176,42 @@
       overflow-x: auto;
       overflow-y: hidden;
       scroll-snap-type: x mandatory;
-      gap: 12px;
+      scroll-behavior: smooth;
+      gap: 0;
       -webkit-overflow-scrolling: touch;
-      scrollbar-width: thin;
-      scrollbar-color: var(--border-subtle) transparent;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .wordlist-carousel::-webkit-scrollbar {
+      display: none;
     }
     .wordlist-page {
       flex: 0 0 100%;
       width: 100%;
       scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+    .wordlist-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .wordlist-dot {
+      width: 8px;
+      height: 8px;
+      padding: 0;
+      border-radius: 9999px;
+      border: none;
+      background-color: var(--border-subtle);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .wordlist-dot.active {
+      width: 20px;
+      background-color: var(--accent);
     }
 
     /* Toast notification for placeholder quizzes */
@@ -1412,12 +1449,13 @@
             <div class="flex items-center gap-2">
               <span class="text-green-500 font-bold" id="live-correct">✓ 0</span>
               <span class="text-red-500 font-bold" id="live-wrong">✕ 0</span>
-              <button id="tts-mute-btn" type="button" class="icon-action-btn" title="Mute / Unmute Korean audio" aria-label="Mute or unmute Korean audio">
-                <svg id="tts-mute-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <button id="tts-mute-btn" type="button" class="icon-action-btn muted" style="width:auto;padding:0 8px;gap:4px;font-size:10px;font-weight:800;" title="Cycle Korean audio: Off → x1 → x2 → x3" aria-label="Cycle Korean audio repeat">
+                <svg id="tts-mute-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                  <line x1="23" y1="9" x2="17" y2="15"></line>
+                  <line x1="17" y1="9" x2="23" y2="15"></line>
                 </svg>
+                <span id="tts-mode-label">OFF</span>
               </button>
               <button id="tts-replay-btn" type="button" class="icon-action-btn" title="Replay Korean audio once" aria-label="Replay Korean audio once">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1542,6 +1580,7 @@
         </div>
 
         <div id="wordlist-carousel" class="wordlist-carousel"></div>
+        <div id="wordlist-dots" class="wordlist-dots" role="tablist" aria-label="Wordlist pages"></div>
       </div>
     </section>
 
@@ -1800,7 +1839,8 @@
       let confettiShownForStreakCycle = false;
       const hubFilterBtn = document.getElementById("hub-filter-btn");
       const progressCarousel = document.getElementById("progress-carousel");
-      let ttsMuted = false;
+      let ttsRepeatMode = 0; // 0=muted, 1=x1, 2=x2, 3=x3
+      let ttsMuted = true;
       let ttsAutoFinishedForCard = false;
       let filterReadyOnly = false;
 
@@ -1831,15 +1871,20 @@
       let ttsRepeatTimer = null;
 
       function updateTtsButtonUI() {
+        const labelEl = document.getElementById("tts-mode-label");
         if (!ttsMuteBtn || !ttsMuteIcon) return;
-        if (ttsMuted) {
+        ttsMuted = (ttsRepeatMode === 0);
+        if (ttsRepeatMode === 0) {
           ttsMuteBtn.classList.add("muted");
-          ttsMuteBtn.title = "Unmute Korean audio";
+          ttsMuteBtn.title = "Audio OFF — tap for x1";
           ttsMuteIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+          if (labelEl) labelEl.textContent = "OFF";
         } else {
           ttsMuteBtn.classList.remove("muted");
-          ttsMuteBtn.title = "Mute Korean audio";
-          ttsMuteIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
+          const nextMode = (ttsRepeatMode + 1) % 4;
+          ttsMuteBtn.title = "Audio x" + ttsRepeatMode + " — tap for " + (nextMode === 0 ? "OFF" : "x" + nextMode);
+          ttsMuteIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
+          if (labelEl) labelEl.textContent = "x" + ttsRepeatMode;
         }
       }
 
@@ -1913,20 +1958,20 @@
 
       if (ttsMuteBtn) {
         ttsMuteBtn.addEventListener("click", () => {
-          ttsMuted = !ttsMuted;
-          if (ttsMuted) {
+          ttsRepeatMode = (ttsRepeatMode + 1) % 4;
+          updateTtsButtonUI();
+          if (ttsRepeatMode === 0) {
             stopTTS();
           } else {
             const item = deck[currentIndex];
-            if (item) speakKorean(item.k, 1, false);
+            if (item) speakKorean(item.k, ttsRepeatMode, false);
           }
-          updateTtsButtonUI();
         });
       }
       if (ttsReplayBtn) {
         ttsReplayBtn.addEventListener("click", () => {
-          if (ttsMuted) {
-            ttsMuted = false;
+          if (ttsRepeatMode === 0) {
+            ttsRepeatMode = 1;
             updateTtsButtonUI();
           }
           const item = deck[currentIndex];
@@ -2658,7 +2703,7 @@
         flashcard.classList.add("card-enter");
         ttsAutoFinishedForCard = false;
         updateTtsButtonUI();
-        speakKorean(item.k, 3, true);
+        if (ttsRepeatMode > 0) { speakKorean(item.k, ttsRepeatMode, true); } else { stopTTS(); }
       }
 
       function handleAnswer(side) {
@@ -2753,13 +2798,37 @@
           wordlistCarousel.appendChild(pageEl);
         });
 
+        const dotsEl = document.getElementById("wordlist-dots");
+        function setActiveDot(idx) {
+          if (!dotsEl) return;
+          dotsEl.querySelectorAll(".wordlist-dot").forEach((d, i) => {
+            d.classList.toggle("active", i === idx);
+            d.setAttribute("aria-selected", i === idx ? "true" : "false");
+          });
+        }
+        if (dotsEl) {
+          dotsEl.innerHTML = "";
+          pages.forEach((_, i) => {
+            const dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = "wordlist-dot" + (i === 0 ? " active" : "");
+            dot.setAttribute("role", "tab");
+            dot.setAttribute("aria-label", "Wordlist page " + (i + 1));
+            dot.setAttribute("aria-selected", i === 0 ? "true" : "false");
+            dot.addEventListener("click", () => {
+              wordlistCarousel.scrollTo({ left: i * wordlistCarousel.clientWidth, behavior: "smooth" });
+            });
+            dotsEl.appendChild(dot);
+          });
+        }
         if (wordlistPageIndicator) {
           wordlistPageIndicator.textContent = "1–" + Math.min(pageSize, filtered.length) + " / " + filtered.length;
         }
         wordlistCarousel.scrollLeft = 0;
         wordlistCarousel.onscroll = () => {
           const w = wordlistCarousel.clientWidth || 1;
-          const cur = Math.round(wordlistCarousel.scrollLeft / w);
+          const cur = Math.max(0, Math.min(pages.length - 1, Math.round(wordlistCarousel.scrollLeft / w)));
+          setActiveDot(cur);
           const g = pages[cur] || pages[0];
           if (g && wordlistPageIndicator) {
             const sNum = cur * pageSize + 1;
