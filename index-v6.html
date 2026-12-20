@@ -1115,6 +1115,68 @@
       color: var(--accent);
     }
 
+
+    @keyframes fireBlaze {
+      0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 4px rgba(251, 146, 60, 0.75)); }
+      50% { transform: translateY(-2px) scale(1.18); filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.95)); }
+    }
+    .flame-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      line-height: 1;
+      transition: transform 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+    }
+    .flame-slot.muted {
+      opacity: 0.25;
+      filter: grayscale(100%);
+    }
+    .flame-slot.lit {
+      opacity: 1;
+      animation: fireBlaze 1.15s ease-in-out infinite;
+    }
+    .icon-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background-color: var(--accent);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+    .icon-action-btn:hover {
+      background-color: var(--accent-hover);
+    }
+    .icon-action-btn:active {
+      transform: scale(0.92);
+    }
+    .icon-action-btn.muted {
+      opacity: 0.55;
+    }
+    .wordlist-carousel {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      gap: 12px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-subtle) transparent;
+    }
+    .wordlist-page {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: start;
+    }
+
     /* Toast notification for placeholder quizzes */
     #toast-banner {
       position: fixed;
@@ -1204,11 +1266,8 @@
         <div id="top-bar-title" class="text-xs sm:text-sm font-bold leading-tight line-clamp-2 flex-1 text-center" style="color: var(--text-primary);">
           Quiz Title
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="tts-toggle-btn" type="button" class="audio-toggle-btn" title="Mute / Replay Korean audio" aria-label="Mute or replay Korean audio">🔊</button>
-          <div id="top-timer-badge" class="timer-pill px-3 py-1.5 inline-flex items-center">
-            <span id="top-timer-text" class="font-mono-timer text-xs sm:text-sm font-bold">10:00</span>
-          </div>
+        <div id="top-timer-badge" class="timer-pill px-3 py-1.5 inline-flex items-center shrink-0">
+          <span id="top-timer-text" class="font-mono-timer text-xs sm:text-sm font-bold">10:00</span>
         </div>
       </div>
     </header>
@@ -1275,13 +1334,19 @@
           </div>
           <div class="progress-slide">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-lg" aria-hidden="true">🔥</span>
+              <div id="streak-flames" class="flex items-center gap-0.5 shrink-0" aria-label="5-day fire streak">
+                <span class="flame-slot muted">🔥</span>
+                <span class="flame-slot muted">🔥</span>
+                <span class="flame-slot muted">🔥</span>
+                <span class="flame-slot muted">🔥</span>
+                <span class="flame-slot muted">🔥</span>
+              </div>
               <div class="flex flex-col min-w-0">
-                <span id="hub-streak-badge" class="text-xs sm:text-sm font-bold truncate" style="color: var(--text-primary);">0-day streak</span>
+                <span id="hub-streak-badge" class="text-xs sm:text-sm font-bold truncate" style="color: var(--text-primary);">0 / 5 streak</span>
                 <span id="hub-last-played" class="text-[11px] truncate" style="color: var(--text-muted);">Last played: Never</span>
               </div>
             </div>
-            <span class="text-[10px] font-semibold shrink-0" style="color: var(--text-muted);">Daily habit</span>
+            <span class="text-[10px] font-semibold shrink-0" style="color: var(--text-muted);">5-day cycle</span>
           </div>
         </div>
       </div>
@@ -1344,9 +1409,22 @@
         <div class="w-full flex flex-col gap-2">
           <div class="flex items-center justify-between text-xs font-semibold" style="color: var(--text-secondary);">
             <span id="progress-label">1 / 100</span>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
               <span class="text-green-500 font-bold" id="live-correct">✓ 0</span>
               <span class="text-red-500 font-bold" id="live-wrong">✕ 0</span>
+              <button id="tts-mute-btn" type="button" class="icon-action-btn" title="Mute / Unmute Korean audio" aria-label="Mute or unmute Korean audio">
+                <svg id="tts-mute-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+              </button>
+              <button id="tts-replay-btn" type="button" class="icon-action-btn" title="Replay Korean audio once" aria-label="Replay Korean audio once">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+              </button>
               <button id="finish-early-btn" type="button" class="btn-secondary px-2.5 py-1 text-[11px]">
                 Finish Early
               </button>
@@ -1446,30 +1524,24 @@
       <!-- Searchable Complete Wordlist -->
       <div class="app-card p-5 sm:p-6 flex flex-col gap-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h3 id="wordlist-title" class="text-lg font-bold" style="color: var(--text-primary);">
-            Complete Wordlist (All 100 Words)
-          </h3>
-          <input
-            id="wordlist-search"
-            type="text"
-            placeholder="Filter Korean, rom, or English..."
-            class="search-input px-3.5 py-2 text-sm w-full sm:w-64"
-          />
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="wordlist-title" class="text-lg font-bold" style="color: var(--text-primary);">
+              Complete Wordlist (All 100 Words)
+            </h3>
+            <span id="wordlist-page-indicator" class="text-xs font-semibold tabular-nums" style="color: var(--text-secondary);">1–10</span>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input
+              id="wordlist-search"
+              type="text"
+              placeholder="Filter Korean, rom, or English..."
+              class="search-input px-3.5 py-2 text-sm flex-1 sm:w-56"
+            />
+            <button id="wordlist-filter-btn" type="button" class="filter-action-btn py-2 px-3">Filter</button>
+          </div>
         </div>
 
-        <div class="overflow-x-auto -mx-1 px-1">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="text-xs uppercase tracking-wider" style="color: var(--text-secondary); border-bottom: 1px solid var(--border-subtle);">
-                <th class="py-2.5 pr-2 font-semibold">#</th>
-                <th class="py-2.5 px-2 font-semibold">Korean</th>
-                <th class="py-2.5 px-2 font-semibold">Romanization</th>
-                <th class="py-2.5 pl-2 font-semibold">Meaning</th>
-              </tr>
-            </thead>
-            <tbody id="complete-wordlist-body"></tbody>
-          </table>
-        </div>
+        <div id="wordlist-carousel" class="wordlist-carousel"></div>
       </div>
     </section>
 
@@ -1718,7 +1790,14 @@
       const finishEarlyBtn = document.getElementById("finish-early-btn");
       const wordKo = document.getElementById("word-ko");
       const wordRom = document.getElementById("word-rom");
-      const ttsToggleBtn = document.getElementById("tts-toggle-btn");
+      const ttsMuteBtn = document.getElementById("tts-mute-btn");
+      const ttsMuteIcon = document.getElementById("tts-mute-icon");
+      const ttsReplayBtn = document.getElementById("tts-replay-btn");
+      const streakFlamesEl = document.getElementById("streak-flames");
+      const wordlistCarousel = document.getElementById("wordlist-carousel");
+      const wordlistPageIndicator = document.getElementById("wordlist-page-indicator");
+      const wordlistFilterBtn = document.getElementById("wordlist-filter-btn");
+      let confettiShownForStreakCycle = false;
       const hubFilterBtn = document.getElementById("hub-filter-btn");
       const progressCarousel = document.getElementById("progress-carousel");
       let ttsMuted = false;
@@ -1752,19 +1831,15 @@
       let ttsRepeatTimer = null;
 
       function updateTtsButtonUI() {
-        if (!ttsToggleBtn) return;
+        if (!ttsMuteBtn || !ttsMuteIcon) return;
         if (ttsMuted) {
-          ttsToggleBtn.textContent = "🔇";
-          ttsToggleBtn.classList.add("muted");
-          ttsToggleBtn.title = "Audio muted — tap to unmute";
-        } else if (ttsAutoFinishedForCard) {
-          ttsToggleBtn.textContent = "🔁";
-          ttsToggleBtn.classList.remove("muted");
-          ttsToggleBtn.title = "Replay Korean audio once";
+          ttsMuteBtn.classList.add("muted");
+          ttsMuteBtn.title = "Unmute Korean audio";
+          ttsMuteIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
         } else {
-          ttsToggleBtn.textContent = "🔊";
-          ttsToggleBtn.classList.remove("muted");
-          ttsToggleBtn.title = "Playing Korean audio — tap to mute";
+          ttsMuteBtn.classList.remove("muted");
+          ttsMuteBtn.title = "Mute Korean audio";
+          ttsMuteIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
         }
       }
 
@@ -1836,23 +1911,26 @@
         speakOnce();
       }
 
-      if (ttsToggleBtn) {
-        ttsToggleBtn.addEventListener("click", () => {
-          if (!ttsMuted && !ttsAutoFinishedForCard) {
-            // Mute while auto-playing
-            ttsMuted = true;
+      if (ttsMuteBtn) {
+        ttsMuteBtn.addEventListener("click", () => {
+          ttsMuted = !ttsMuted;
+          if (ttsMuted) {
             stopTTS();
-            updateTtsButtonUI();
-          } else if (ttsMuted) {
-            // Unmute and play once
-            ttsMuted = false;
-            const item = deck[currentIndex];
-            if (item) speakKorean(item.k, 1, false);
           } else {
-            // Replay once after auto 3x finished
             const item = deck[currentIndex];
             if (item) speakKorean(item.k, 1, false);
           }
+          updateTtsButtonUI();
+        });
+      }
+      if (ttsReplayBtn) {
+        ttsReplayBtn.addEventListener("click", () => {
+          if (ttsMuted) {
+            ttsMuted = false;
+            updateTtsButtonUI();
+          }
+          const item = deck[currentIndex];
+          if (item) speakKorean(item.k, 1, false);
         });
       }
 
@@ -1916,7 +1994,11 @@
         yesterday.setDate(yesterday.getDate() - 1);
         const yesterdayStr = yesterday.toISOString().slice(0, 10);
 
-        if (s.lastPlayedDate === yesterdayStr) {
+        if ((s.streak || 0) >= 5) {
+          // Reset next day after reaching 5
+          s.streak = 1;
+          confettiShownForStreakCycle = false;
+        } else if (s.lastPlayedDate === yesterdayStr) {
           s.streak = (s.streak || 0) + 1;
         } else {
           s.streak = 1;
@@ -1930,9 +2012,16 @@
 
       function renderStreakUI() {
         const s = loadStreak();
+        const count = Math.max(0, Math.min(5, s.streak || 0));
+        if (streakFlamesEl) {
+          const slots = streakFlamesEl.querySelectorAll(".flame-slot");
+          slots.forEach((slot, idx) => {
+            slot.classList.toggle("lit", idx < count);
+            slot.classList.toggle("muted", idx >= count);
+          });
+        }
         if (hubStreakBadge) {
-          const count = s.streak || 0;
-          hubStreakBadge.textContent = count + "-day streak";
+          hubStreakBadge.textContent = count + " / 5 streak";
         }
         if (hubLastPlayed) {
           hubLastPlayed.textContent = s.lastPlayedDate
@@ -2609,28 +2698,75 @@
       }
 
       function renderWordlist(filterText) {
-        if (!selectedQuiz) return;
+        if (!selectedQuiz || !wordlistCarousel) return;
         const q = (filterText || "").trim().toLowerCase();
-        completeWordlistBody.innerHTML = "";
+        const filtered = selectedQuiz.words
+          .map((item, idx) => ({ item, idx }))
+          .filter(({ item }) => {
+            if (!q) return true;
+            return (
+              item.k.toLowerCase().includes(q) ||
+              item.r.toLowerCase().includes(q) ||
+              item.e.toLowerCase().includes(q)
+            );
+          });
 
-        selectedQuiz.words.forEach((item, idx) => {
-          if (
-            q &&
-            !item.k.toLowerCase().includes(q) &&
-            !item.r.toLowerCase().includes(q) &&
-            !item.e.toLowerCase().includes(q)
-          ) {
-            return;
-          }
-          const tr = document.createElement("tr");
-          tr.style.borderBottom = "1px solid var(--border-subtle)";
-          tr.innerHTML =
-            '<td class="py-2.5 pr-2 font-mono-timer text-xs" style="color: var(--text-muted);">' + (idx + 1) + '</td>' +
-            '<td class="py-2.5 px-2 font-ko font-bold text-base whitespace-nowrap" style="color: var(--text-primary);">' + item.k + '</td>' +
-            '<td class="py-2.5 px-2 whitespace-nowrap" style="color: var(--text-secondary);">' + item.r + '</td>' +
-            '<td class="py-2.5 pl-2 font-medium" style="color: var(--text-primary);">' + item.e + '</td>';
-          completeWordlistBody.appendChild(tr);
+        wordlistCarousel.innerHTML = "";
+        if (filtered.length === 0) {
+          wordlistCarousel.innerHTML = '<div class="wordlist-page p-4 text-center text-sm" style="color: var(--text-muted);">No matching words.</div>';
+          if (wordlistPageIndicator) wordlistPageIndicator.textContent = "0";
+          return;
+        }
+
+        const pageSize = 10;
+        const pages = [];
+        for (let i = 0; i < filtered.length; i += pageSize) {
+          pages.push(filtered.slice(i, i + pageSize));
+        }
+
+        pages.forEach((group, pIdx) => {
+          const pageEl = document.createElement("div");
+          pageEl.className = "wordlist-page overflow-x-auto";
+          const startNum = pIdx * pageSize + 1;
+          const endNum = Math.min(filtered.length, (pIdx + 1) * pageSize);
+
+          let rowsHtml = "";
+          group.forEach(({ item, idx }) => {
+            rowsHtml +=
+              '<tr style="border-bottom: 1px solid var(--border-subtle);">' +
+              '<td class="py-2 pr-2 font-mono-timer text-xs" style="color: var(--text-muted);">' + (idx + 1) + '</td>' +
+              '<td class="py-2 px-2 font-ko font-bold text-base whitespace-nowrap" style="color: var(--text-primary);">' + item.k + '</td>' +
+              '<td class="py-2 px-2 whitespace-nowrap" style="color: var(--text-secondary);">' + item.r + '</td>' +
+              '<td class="py-2 pl-2 font-medium" style="color: var(--text-primary);">' + item.e + '</td>' +
+              '</tr>';
+          });
+
+          pageEl.innerHTML =
+            '<table class="w-full text-left border-collapse text-sm">' +
+            '<thead><tr class="text-xs uppercase tracking-wider" style="color: var(--text-secondary); border-bottom: 1px solid var(--border-subtle);">' +
+            '<th class="py-2 pr-2 font-semibold">#</th>' +
+            '<th class="py-2 px-2 font-semibold">Korean</th>' +
+            '<th class="py-2 px-2 font-semibold">Romanization</th>' +
+            '<th class="py-2 pl-2 font-semibold">Meaning</th>' +
+            '</tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+            '<div class="text-[11px] font-semibold pt-2 text-right" style="color: var(--text-muted);">Words ' + startNum + '–' + endNum + ' of ' + filtered.length + ' (swipe left/right)</div>';
+          wordlistCarousel.appendChild(pageEl);
         });
+
+        if (wordlistPageIndicator) {
+          wordlistPageIndicator.textContent = "1–" + Math.min(pageSize, filtered.length) + " / " + filtered.length;
+        }
+        wordlistCarousel.scrollLeft = 0;
+        wordlistCarousel.onscroll = () => {
+          const w = wordlistCarousel.clientWidth || 1;
+          const cur = Math.round(wordlistCarousel.scrollLeft / w);
+          const g = pages[cur] || pages[0];
+          if (g && wordlistPageIndicator) {
+            const sNum = cur * pageSize + 1;
+            const eNum = Math.min(filtered.length, (cur + 1) * pageSize);
+            wordlistPageIndicator.textContent = sNum + "–" + eNum + " / " + filtered.length;
+          }
+        };
       }
 
       function endQuiz(timedOut) {
@@ -2714,6 +2850,9 @@
       choiceLeftBtn.addEventListener("click", () => handleAnswer("left"));
       choiceRightBtn.addEventListener("click", () => handleAnswer("right"));
       wordlistSearch.addEventListener("input", (e) => renderWordlist(e.target.value));
+      if (wordlistFilterBtn) {
+        wordlistFilterBtn.addEventListener("click", () => renderWordlist(wordlistSearch.value));
+      }
 
       document.addEventListener("keydown", (e) => {
         if (!quizActive || isLocked) return;
@@ -2737,6 +2876,13 @@
             left: progressSlideIdx * progressCarousel.clientWidth,
             behavior: "smooth"
           });
+          if (progressSlideIdx === 1) {
+            const s = loadStreak();
+            if ((s.streak || 0) >= 5 && !confettiShownForStreakCycle) {
+              confettiShownForStreakCycle = true;
+              spawnConfettiBurst(progressCarousel);
+            }
+          }
         }, 5000);
       }
 
