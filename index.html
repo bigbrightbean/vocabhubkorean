@@ -741,11 +741,14 @@
       opacity: 0.42;
     }
 
-    /* 4-Row Horizontally Scrollable Category Word Cloud */
-        .subgroup-cluster {
+    /* Equal-height subgroup rectangles; max 4 stacked pills per column */
+    .subgroup-cluster {
+      --pill-row-h: 30px;
+      --pill-gap: 0.35rem;
       display: inline-flex;
       flex-direction: column;
       gap: 0.32rem;
+      height: calc(1.15em + 0.32rem + (4 * var(--pill-row-h)) + (3 * var(--pill-gap)) + 15px);
       padding: 6px 9px 7px 9px;
       border-radius: 16px;
       background-color: color-mix(in srgb, var(--bg-main) 80%, var(--border-subtle) 20%);
@@ -755,27 +758,13 @@
     }
 
     .subgroup-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-      max-width: 280px;
-      align-content: flex-start;
-    }
-
-    .subgroup-cluster[data-subgroup="Overview"] .subgroup-pills {
-      max-width: 140px;
-    }
-
-    .subgroup-cluster[data-subgroup="Business & Finance"] .subgroup-pills {
-      max-width: 250px;
-    }
-
-    .subgroup-cluster[data-subgroup="Style & Wellness"] .subgroup-pills {
-      max-width: 270px;
-    }
-
-    .subgroup-cluster[data-subgroup="Language & Basics"] .subgroup-pills {
-      max-width: 310px;
+      display: grid;
+      grid-template-rows: repeat(4, var(--pill-row-h));
+      grid-auto-flow: column;
+      grid-auto-columns: max-content;
+      gap: var(--pill-gap);
+      align-items: center;
+      flex: 1 1 auto;
     }
 
     .subgroup-label {
@@ -784,9 +773,10 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
-      line-height: 1.1;
+      line-height: 1.15;
       padding: 0 2px;
       user-select: none;
+      flex-shrink: 0;
     }
 
     .cat-filter-strip {
@@ -896,7 +886,8 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 6px 12px;
+      height: var(--pill-row-h, 30px);
+      padding: 0 12px;
       border-radius: 9999px;
       font-size: 0.75rem;
       font-weight: 600;
