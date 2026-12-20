@@ -976,6 +976,76 @@
     .search-input::placeholder { color: var(--text-muted); }
     .search-input:focus { outline: none; border-color: var(--accent); }
 
+
+    /* Animated star next to score */
+    @keyframes starPulseSpin {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.22) rotate(-10deg); }
+      50% { transform: scale(1.08) rotate(8deg); }
+      75% { transform: scale(1.18) rotate(-4deg); }
+    }
+
+    .star-animated {
+      display: inline-block;
+      animation: starPulseSpin 1.8s ease-in-out infinite;
+      transform-origin: center;
+      margin-left: 4px;
+      filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.55));
+    }
+
+    /* Audio TTS buttons (Speaker = 1x, Ear = 2x) */
+    .tts-controls {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .tts-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background-color: var(--bg-elevated);
+      border: 1.5px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .tts-btn:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .tts-btn:active {
+      transform: scale(0.94);
+    }
+
+    .tts-btn.speaking {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .streak-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      white-space: nowrap;
+    }
+
     /* Toast notification for placeholder quizzes */
     #toast-banner {
       position: fixed;
@@ -1116,13 +1186,16 @@
         </form>
       </div>
 
-      <!-- Progress Summary Bar (localStorage tracked) -->
+      <!-- Progress Summary Bar + Daily Streak & Last-Played (localStorage tracked) -->
       <div id="progress-summary-card" class="app-card px-4 py-3 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <span class="text-lg" aria-hidden="true">🏆</span>
-          <div class="flex flex-col min-w-0">
-            <span id="hub-progress-text" class="text-xs sm:text-sm font-bold truncate" style="color: var(--text-primary);">0 / 3 ready quizzes completed</span>
-            <span class="text-[11px]" style="color: var(--text-muted);">Saved automatically in this browser</span>
+          <div class="flex flex-col min-w-0 gap-0.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="hub-progress-text" class="text-xs sm:text-sm font-bold truncate" style="color: var(--text-primary);">0 / 3 ready quizzes completed</span>
+              <span id="hub-streak-badge" class="streak-badge">🔥 0-day streak</span>
+            </div>
+            <span id="hub-last-played" class="text-[11px]" style="color: var(--text-muted);">Saved automatically in this browser</span>
           </div>
         </div>
         <button id="reset-progress-btn" type="button" class="btn-secondary px-3 py-1 text-[11px] shrink-0">
@@ -1207,6 +1280,16 @@
           <div id="word-rom" class="text-base sm:text-lg font-medium tracking-wide" style="color: var(--text-secondary);">
             gimchi
           </div>
+          <div class="tts-controls" aria-label="Korean pronunciation audio">
+            <button id="tts-speaker-btn" type="button" class="tts-btn" title="Listen once" aria-label="Listen once">
+              <span aria-hidden="true">🔊</span>
+              <span>Hear</span>
+            </button>
+            <button id="tts-ear-btn" type="button" class="tts-btn" title="Repeat 2x" aria-label="Repeat 2 times">
+              <span aria-hidden="true">👂</span>
+              <span>2x</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1252,11 +1335,14 @@
           </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row gap-3">
-          <button id="play-again-btn" type="button" class="btn-primary flex-1 py-3.5 text-sm sm:text-base">
+        <div class="flex flex-col sm:flex-row flex-wrap gap-2.5">
+          <button id="retry-wrong-btn" type="button" class="btn-primary hidden flex-1 py-3.5 px-4 text-sm sm:text-base">
+            Retry Incorrect Words
+          </button>
+          <button id="play-again-btn" type="button" class="btn-primary flex-1 py-3.5 px-4 text-sm sm:text-base">
             Play Again
           </button>
-          <button id="results-hub-btn" type="button" class="btn-secondary flex-1 py-3.5 text-sm sm:text-base">
+          <button id="results-hub-btn" type="button" class="btn-secondary flex-1 py-3.5 px-4 text-sm sm:text-base">
             Back to All Quizzes
           </button>
         </div>
@@ -1325,6 +1411,7 @@
       const TOTAL_TIME_SECONDS = 600;
       const THEME_STORAGE_KEY = "korean_vocab_hub_theme";
       const PROGRESS_STORAGE_KEY = "vocab_hub_progress_v1";
+      const STREAK_STORAGE_KEY = "vocab_hub_streak_v1";
       const VALID_THEMES = ["dark", "light", "peach", "mint", "lavender", "sky", "rose", "butter", "sage", "coral", "sand", "mist"];
 
       // =========================================================================
@@ -1500,6 +1587,8 @@
       const hubScreen = document.getElementById("hub-screen");
       const hubSubtitle = document.getElementById("hub-subtitle");
       const hubProgressText = document.getElementById("hub-progress-text");
+      const hubStreakBadge = document.getElementById("hub-streak-badge");
+      const hubLastPlayed = document.getElementById("hub-last-played");
       const resetProgressBtn = document.getElementById("reset-progress-btn");
       const hubSearchForm = document.getElementById("hub-search-form");
       const hubSearchInput = document.getElementById("hub-search");
@@ -1531,6 +1620,8 @@
       const finishEarlyBtn = document.getElementById("finish-early-btn");
       const wordKo = document.getElementById("word-ko");
       const wordRom = document.getElementById("word-rom");
+      const ttsSpeakerBtn = document.getElementById("tts-speaker-btn");
+      const ttsEarBtn = document.getElementById("tts-ear-btn");
 
       const choiceLeftBtn = document.getElementById("choice-left");
       const choiceRightBtn = document.getElementById("choice-right");
@@ -1542,6 +1633,7 @@
       const statScore = document.getElementById("stat-score");
       const statAccuracy = document.getElementById("stat-accuracy");
       const statTime = document.getElementById("stat-time");
+      const retryWrongBtn = document.getElementById("retry-wrong-btn");
       const playAgainBtn = document.getElementById("play-again-btn");
       const resultsHubBtn = document.getElementById("results-hub-btn");
       const wrongCountBadge = document.getElementById("wrong-count-badge");
@@ -1550,8 +1642,80 @@
       const wordlistSearch = document.getElementById("wordlist-search");
       const completeWordlistBody = document.getElementById("complete-wordlist-body");
 
+
       // =========================================================================
-      // localStorage Completion Tracking Helpers
+      // TEXT-TO-SPEECH (ko-KR) — Auto 3x on card, Speaker = 1x, Ear = 2x
+      // =========================================================================
+      let ttsSessionId = 0;
+      let ttsRepeatTimer = null;
+
+      function stopTTS() {
+        ttsSessionId += 1;
+        if (ttsRepeatTimer) {
+          clearTimeout(ttsRepeatTimer);
+          ttsRepeatTimer = null;
+        }
+        if ("speechSynthesis" in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        if (ttsSpeakerBtn) ttsSpeakerBtn.classList.remove("speaking");
+        if (ttsEarBtn) ttsEarBtn.classList.remove("speaking");
+      }
+
+      function speakKorean(text, times, activeBtn) {
+        stopTTS();
+        if (!text || !("speechSynthesis" in window)) return;
+        const mySession = ttsSessionId;
+        let remaining = Math.max(1, times || 1);
+
+        if (activeBtn) activeBtn.classList.add("speaking");
+
+        function speakOnce() {
+          if (mySession !== ttsSessionId || remaining <= 0) {
+            if (activeBtn) activeBtn.classList.remove("speaking");
+            return;
+          }
+          remaining -= 1;
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "ko-KR";
+          utter.rate = 0.9;
+          utter.onend = () => {
+            if (mySession !== ttsSessionId) return;
+            if (remaining > 0) {
+              ttsRepeatTimer = setTimeout(speakOnce, 360);
+            } else if (activeBtn) {
+              activeBtn.classList.remove("speaking");
+            }
+          };
+          utter.onerror = () => {
+            if (activeBtn) activeBtn.classList.remove("speaking");
+          };
+          try {
+            window.speechSynthesis.speak(utter);
+          } catch (e) {
+            if (activeBtn) activeBtn.classList.remove("speaking");
+          }
+        }
+
+        speakOnce();
+      }
+
+      if (ttsSpeakerBtn) {
+        ttsSpeakerBtn.addEventListener("click", () => {
+          const item = deck[currentIndex];
+          if (item) speakKorean(item.k, 1, ttsSpeakerBtn);
+        });
+      }
+
+      if (ttsEarBtn) {
+        ttsEarBtn.addEventListener("click", () => {
+          const item = deck[currentIndex];
+          if (item) speakKorean(item.k, 2, ttsEarBtn);
+        });
+      }
+
+      // =========================================================================
+      // localStorage Completion Tracking & Daily Streak Helpers
       // =========================================================================
       function loadProgress() {
         try {
@@ -1587,6 +1751,52 @@
           lastPlayed: nowIso
         };
         saveProgress(progress);
+        updateDailyStreak();
+      }
+
+
+      function loadStreak() {
+        try {
+          const raw = localStorage.getItem(STREAK_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : { streak: 0, lastPlayedDate: null };
+        } catch (err) {
+          return { streak: 0, lastPlayedDate: null };
+        }
+      }
+
+      function updateDailyStreak() {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const s = loadStreak();
+        if (s.lastPlayedDate === todayStr) {
+          return s;
+        }
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayStr = yesterday.toISOString().slice(0, 10);
+
+        if (s.lastPlayedDate === yesterdayStr) {
+          s.streak = (s.streak || 0) + 1;
+        } else {
+          s.streak = 1;
+        }
+        s.lastPlayedDate = todayStr;
+        try {
+          localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(s));
+        } catch (err) {}
+        return s;
+      }
+
+      function renderStreakUI() {
+        const s = loadStreak();
+        if (hubStreakBadge) {
+          const count = s.streak || 0;
+          hubStreakBadge.textContent = "🔥 " + count + "-day streak";
+        }
+        if (hubLastPlayed) {
+          hubLastPlayed.textContent = s.lastPlayedDate
+            ? "Last played: " + s.lastPlayedDate + " · Saved in this browser"
+            : "Saved automatically in this browser";
+        }
       }
 
       function getQuizProgress(quizId) {
@@ -1602,6 +1812,7 @@
         }
         if (confirm("Reset all saved quiz completion progress in this browser?")) {
           saveProgress({});
+          try { localStorage.removeItem(STREAK_STORAGE_KEY); } catch (e) {}
           renderHub();
           showToast("Progress reset.");
         }
@@ -1764,6 +1975,7 @@
 
         hubSubtitle.textContent = "Interactive rapid tap-choice vocabulary trainer";
         hubProgressText.textContent = completedCount + " / " + readyTotal + " ready quizzes completed";
+        renderStreakUI();
 
         if (hubSearchClearBtn) {
           hubSearchClearBtn.classList.toggle("hidden", hubSearchQuery.length === 0);
@@ -1877,7 +2089,7 @@
             card.setAttribute("data-search-hit", "true");
           }
 
-          let quizListHtml = '<div class="flex flex-col gap-0.5">';
+          let quizListHtml = '<div class="flex flex-col" style="gap: 4px;">';
           displayedQuizzes.forEach((quiz) => {
             const quizIsMatch = q && quizMatchesSearch(quiz, cat);
             const matchAttr = quizIsMatch ? ' data-search-hit="true"' : "";
@@ -1893,9 +2105,9 @@
               const hasStar = isDone && (qp.bestAccuracy > 75);
               quizListHtml +=
                 '<button type="button" class="cat-quiz-btn' + (isDone ? ' completed' : '') + '"' + matchAttr + ' data-open-quiz="' + quiz.id + '">' +
-                '<span class="truncate">' + (hasStar ? '⭐ ' : '') + quiz.title + '</span>' +
+                '<span class="truncate">' + quiz.title + '</span>' +
                 (isDone
-                  ? '<span class="done-badge">✓ ' + qp.bestAccuracy + '%</span>'
+                  ? '<span class="done-badge">✓ ' + qp.bestAccuracy + '%' + (hasStar ? '<span class="star-animated">⭐</span>' : '') + '</span>'
                   : '<span class="text-[10px] font-semibold shrink-0" style="color: var(--accent);">' + quiz.words.length + ' words →</span>') +
                 '</button>';
             }
@@ -2021,6 +2233,7 @@
       }
 
       function showHub() {
+        stopTTS();
         quizActive = false;
         clearInterval(timerInterval);
         topTimerBadge.classList.remove("timer-urgent");
@@ -2047,14 +2260,13 @@
         updateTimerUI();
 
         const hasStar = qp && qp.completed && qp.bestAccuracy > 75;
-        const displayTitle = (hasStar ? "⭐ " : "") + quiz.title;
-        topBarTitle.textContent = displayTitle;
+        topBarTitle.textContent = quiz.title;
         startQuizIcon.textContent = cat.icon;
-        startQuizTitle.textContent = displayTitle;
+        startQuizTitle.textContent = quiz.title;
         startQuizMeta.textContent = quiz.words.length + " rapid tap-choice vocabulary cards";
 
         if (qp && qp.completed) {
-          startQuizBest.textContent = "✓ Best: " + qp.bestScore + "/" + qp.total + " (" + qp.bestAccuracy + "%) · " + qp.lastPlayed;
+          startQuizBest.innerHTML = "✓ Best: " + qp.bestScore + "/" + qp.total + " (" + qp.bestAccuracy + "%)" + (hasStar ? '<span class="star-animated">⭐</span>' : "") + " · " + qp.lastPlayed;
           startQuizBest.classList.remove("hidden");
         } else {
           startQuizBest.classList.add("hidden");
@@ -2136,9 +2348,9 @@
       }
 
       // Quiz Gameplay
-      function startQuiz() {
+      function startQuiz(customWords) {
         if (!selectedQuiz) return;
-        deck = shuffleArray(selectedQuiz.words);
+        deck = shuffleArray(Array.isArray(customWords) && customWords.length > 0 ? customWords : selectedQuiz.words);
         currentIndex = 0;
         correctCount = 0;
         wrongCount = 0;
@@ -2202,10 +2414,12 @@
         flashcard.classList.remove("card-enter");
         void flashcard.offsetWidth;
         flashcard.classList.add("card-enter");
+        speakKorean(item.k, 3, ttsSpeakerBtn);
       }
 
       function handleAnswer(side) {
         if (!quizActive || isLocked) return;
+        stopTTS();
         isLocked = true;
         choiceLeftBtn.disabled = true;
         choiceRightBtn.disabled = true;
@@ -2265,6 +2479,7 @@
       }
 
       function endQuiz(timedOut) {
+        stopTTS();
         quizActive = false;
         clearInterval(timerInterval);
         topTimerBadge.classList.remove("timer-urgent");
@@ -2284,11 +2499,20 @@
 
         resultsHeading.textContent = timedOut ? "Time's Up!" : "Quiz Complete!";
         resultsSubtitle.textContent = selectedQuiz.title + " · Answered " + answered + " of " + deck.length + " words";
-        statScore.textContent = correctCount + " / " + deck.length;
+        const earnedStar = answered > 0 && accuracy > 75;
+        statScore.innerHTML = correctCount + " / " + deck.length + (earnedStar ? '<span class="star-animated">⭐</span>' : "");
         statAccuracy.textContent = accuracy + "%";
         statTime.textContent = formatTime(timeUsed);
 
         wrongCountBadge.textContent = wrongHistory.length;
+        if (retryWrongBtn) {
+          if (wrongHistory.length > 0) {
+            retryWrongBtn.textContent = "Retry Incorrect (" + wrongHistory.length + ")";
+            retryWrongBtn.classList.remove("hidden");
+          } else {
+            retryWrongBtn.classList.add("hidden");
+          }
+        }
         wrongWordsList.innerHTML = "";
 
         if (wrongHistory.length === 0) {
@@ -2322,8 +2546,14 @@
       // Wire up controls
       backToHubBtn.addEventListener("click", showHub);
       resultsHubBtn.addEventListener("click", showHub);
-      startBtn.addEventListener("click", startQuiz);
-      playAgainBtn.addEventListener("click", startQuiz);
+      startBtn.addEventListener("click", () => startQuiz());
+      playAgainBtn.addEventListener("click", () => startQuiz());
+      if (retryWrongBtn) {
+        retryWrongBtn.addEventListener("click", () => {
+          const missedWords = wrongHistory.map((item) => ({ k: item.k, r: item.r, e: item.e }));
+          if (missedWords.length > 0) startQuiz(missedWords);
+        });
+      }
       finishEarlyBtn.addEventListener("click", () => endQuiz(false));
       choiceLeftBtn.addEventListener("click", () => handleAnswer("left"));
       choiceRightBtn.addEventListener("click", () => handleAnswer("right"));
