@@ -979,10 +979,8 @@
 
     /* Animated star next to score */
     @keyframes starPulseSpin {
-      0%, 100% { transform: scale(1) rotate(0deg); }
-      25% { transform: scale(1.22) rotate(-10deg); }
-      50% { transform: scale(1.08) rotate(8deg); }
-      75% { transform: scale(1.18) rotate(-4deg); }
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
     }
 
     .star-animated {
@@ -1044,6 +1042,77 @@
       color: var(--accent);
       border: 1px solid var(--accent);
       white-space: nowrap;
+    }
+
+
+    .progress-carousel {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .progress-carousel::-webkit-scrollbar {
+      display: none;
+    }
+    .progress-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: start;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 62px;
+    }
+    .audio-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+    .audio-toggle-btn:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+    .audio-toggle-btn.muted {
+      opacity: 0.65;
+    }
+    .filter-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .filter-action-btn:hover,
+    .filter-action-btn.active {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
     }
 
     /* Toast notification for placeholder quizzes */
@@ -1128,15 +1197,18 @@
       </nav>
 
       <!-- Active Quiz Top Bar (shown when inside a quiz) -->
-      <div id="quiz-top-bar" class="hidden items-center justify-between gap-3 pt-1">
-        <button id="back-to-hub-btn" type="button" class="btn-secondary px-3.5 py-1.5 text-xs sm:text-sm inline-flex items-center gap-1.5">
+      <div id="quiz-top-bar" class="hidden items-center justify-between gap-2.5 pt-1">
+        <button id="back-to-hub-btn" type="button" class="btn-secondary px-3 py-1.5 text-xs sm:text-sm inline-flex items-center gap-1 shrink-0">
           ← All Quizzes
         </button>
-        <div id="top-bar-title" class="text-sm sm:text-base font-bold truncate" style="color: var(--text-primary);">
+        <div id="top-bar-title" class="text-xs sm:text-sm font-bold leading-tight line-clamp-2 flex-1 text-center" style="color: var(--text-primary);">
           Quiz Title
         </div>
-        <div id="top-timer-badge" class="timer-pill px-3.5 py-1.5 inline-flex items-center">
-          <span id="top-timer-text" class="font-mono-timer text-sm sm:text-base font-bold">10:00</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="tts-toggle-btn" type="button" class="audio-toggle-btn" title="Mute / Replay Korean audio" aria-label="Mute or replay Korean audio">🔊</button>
+          <div id="top-timer-badge" class="timer-pill px-3 py-1.5 inline-flex items-center">
+            <span id="top-timer-text" class="font-mono-timer text-xs sm:text-sm font-bold">10:00</span>
+          </div>
         </div>
       </div>
     </header>
@@ -1186,21 +1258,32 @@
         </form>
       </div>
 
-      <!-- Progress Summary Bar + Daily Streak & Last-Played (localStorage tracked) -->
-      <div id="progress-summary-card" class="app-card px-4 py-3 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="text-lg" aria-hidden="true">🏆</span>
-          <div class="flex flex-col min-w-0 gap-0.5">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span id="hub-progress-text" class="text-xs sm:text-sm font-bold truncate" style="color: var(--text-primary);">0 / 3 ready quizzes completed</span>
-              <span id="hub-streak-badge" class="streak-badge">🔥 0-day streak</span>
+      <!-- Progress Summary Carousel (Slide 1: Quizzes Completed | Slide 2: Daily Streak & Last Played) -->
+      <div id="progress-summary-card" class="app-card overflow-hidden">
+        <div id="progress-carousel" class="progress-carousel">
+          <div class="progress-slide">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-lg" aria-hidden="true">🏆</span>
+              <div class="flex flex-col min-w-0">
+                <span id="hub-progress-text" class="text-xs sm:text-sm font-bold truncate" style="color: var(--text-primary);">0 / 3 ready quizzes completed</span>
+                <span class="text-[11px]" style="color: var(--text-muted);">Saved automatically in this browser</span>
+              </div>
             </div>
-            <span id="hub-last-played" class="text-[11px]" style="color: var(--text-muted);">Saved automatically in this browser</span>
+            <button id="reset-progress-btn" type="button" class="btn-secondary px-3 py-1 text-[11px] shrink-0">
+              Reset
+            </button>
+          </div>
+          <div class="progress-slide">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-lg" aria-hidden="true">🔥</span>
+              <div class="flex flex-col min-w-0">
+                <span id="hub-streak-badge" class="text-xs sm:text-sm font-bold truncate" style="color: var(--text-primary);">0-day streak</span>
+                <span id="hub-last-played" class="text-[11px] truncate" style="color: var(--text-muted);">Last played: Never</span>
+              </div>
+            </div>
+            <span class="text-[10px] font-semibold shrink-0" style="color: var(--text-muted);">Daily habit</span>
           </div>
         </div>
-        <button id="reset-progress-btn" type="button" class="btn-secondary px-3 py-1 text-[11px] shrink-0">
-          Reset
-        </button>
       </div>
 
       <!-- 4-Row Horizontally Scrollable Category Filter Cloud -->
@@ -1213,6 +1296,7 @@
             All Categories (40)
           </h2>
           <div class="flex items-center gap-2">
+            <button id="hub-filter-btn" type="button" class="filter-action-btn" title="Filter ready quizzes">Filter</button>
             <button id="cat-prev-btn" type="button" class="cat-nav-btn" aria-label="Previous category" title="Previous category">←</button>
             <span id="categories-count-badge" class="text-xs font-semibold tabular-nums min-w-[54px] text-center" style="color: var(--text-secondary);">1 of 40</span>
             <button id="cat-next-btn" type="button" class="cat-nav-btn" aria-label="Next category" title="Next category">→</button>
@@ -1280,16 +1364,7 @@
           <div id="word-rom" class="text-base sm:text-lg font-medium tracking-wide" style="color: var(--text-secondary);">
             gimchi
           </div>
-          <div class="tts-controls" aria-label="Korean pronunciation audio">
-            <button id="tts-speaker-btn" type="button" class="tts-btn" title="Listen once" aria-label="Listen once">
-              <span aria-hidden="true">🔊</span>
-              <span>Hear</span>
-            </button>
-            <button id="tts-ear-btn" type="button" class="tts-btn" title="Repeat 2x" aria-label="Repeat 2 times">
-              <span aria-hidden="true">👂</span>
-              <span>2x</span>
-            </button>
-          </div>
+
         </div>
       </div>
 
@@ -1316,7 +1391,7 @@
     <section id="results-screen" class="hidden flex-col gap-5">
       <div class="app-card p-6 sm:p-7 flex flex-col gap-5 text-center">
         <div>
-          <h2 id="results-heading" class="text-2xl font-extrabold" style="color: var(--text-primary);">Quiz Complete!</h2>
+          <h2 id="results-heading" class="text-2xl font-extrabold inline-flex items-center justify-center gap-1.5" style="color: var(--text-primary);">Quiz Complete!</h2>
           <p id="results-subtitle" class="text-sm mt-1" style="color: var(--text-secondary);">Here is your performance summary</p>
         </div>
 
@@ -1358,6 +1433,15 @@
         </div>
         <div id="wrong-words-list" class="flex flex-col gap-2.5"></div>
       </div>
+
+      <!-- Mid Advertisement Space (same dimensions as bottom ad space) -->
+      <section class="ad-carousel-wrap" aria-label="Mid sponsored advertisements">
+        <div id="ad-mid-viewport" class="ad-viewport ad-viewport-bottom">
+          <span class="ad-badge">AD</span>
+          <div id="ad-mid-track" class="ad-track"></div>
+        </div>
+        <div id="ad-mid-dots" class="ad-dots" role="tablist" aria-label="Mid advertisement slides"></div>
+      </section>
 
       <!-- Searchable Complete Wordlist -->
       <div class="app-card p-5 sm:p-6 flex flex-col gap-4">
@@ -1539,6 +1623,20 @@
         labelPrefix: "Bottom Ad"
       });
 
+      // Initialize Mid Ad Carousel (same dimensions as bottom ad)
+      createAdCarousel({
+        viewportId: "ad-mid-viewport",
+        trackId: "ad-mid-track",
+        dotsId: "ad-mid-dots",
+        count: 10,
+        intervalMs: 4600,
+        fallbackWidth: 320,
+        fallbackHeight: 180,
+        standardLabel: "320 × 180 px",
+        retinaLabel: "640 × 360 px",
+        labelPrefix: "Mid Ad"
+      });
+
       // Guard if vocab_data.js is missing or not in the same folder
       if (typeof MASTER_CATEGORIES === "undefined" || typeof MASTER_WORDLIST === "undefined") {
         const categoriesGridEl = document.getElementById("hub-categories-grid");
@@ -1620,8 +1718,12 @@
       const finishEarlyBtn = document.getElementById("finish-early-btn");
       const wordKo = document.getElementById("word-ko");
       const wordRom = document.getElementById("word-rom");
-      const ttsSpeakerBtn = document.getElementById("tts-speaker-btn");
-      const ttsEarBtn = document.getElementById("tts-ear-btn");
+      const ttsToggleBtn = document.getElementById("tts-toggle-btn");
+      const hubFilterBtn = document.getElementById("hub-filter-btn");
+      const progressCarousel = document.getElementById("progress-carousel");
+      let ttsMuted = false;
+      let ttsAutoFinishedForCard = false;
+      let filterReadyOnly = false;
 
       const choiceLeftBtn = document.getElementById("choice-left");
       const choiceRightBtn = document.getElementById("choice-right");
@@ -1649,6 +1751,29 @@
       let ttsSessionId = 0;
       let ttsRepeatTimer = null;
 
+      function updateTtsButtonUI() {
+        if (!ttsToggleBtn) return;
+        if (ttsMuted) {
+          ttsToggleBtn.textContent = "🔇";
+          ttsToggleBtn.classList.add("muted");
+          ttsToggleBtn.title = "Audio muted — tap to unmute";
+        } else if (ttsAutoFinishedForCard) {
+          ttsToggleBtn.textContent = "🔁";
+          ttsToggleBtn.classList.remove("muted");
+          ttsToggleBtn.title = "Replay Korean audio once";
+        } else {
+          ttsToggleBtn.textContent = "🔊";
+          ttsToggleBtn.classList.remove("muted");
+          ttsToggleBtn.title = "Playing Korean audio — tap to mute";
+        }
+      }
+
+      function pickKoreanVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return voices.find((v) => /ko[-_]?KR/i.test(v.lang)) || voices.find((v) => /^ko/i.test(v.lang)) || null;
+      }
+
       function stopTTS() {
         ttsSessionId += 1;
         if (ttsRepeatTimer) {
@@ -1658,59 +1783,76 @@
         if ("speechSynthesis" in window) {
           try { window.speechSynthesis.cancel(); } catch (e) {}
         }
-        if (ttsSpeakerBtn) ttsSpeakerBtn.classList.remove("speaking");
-        if (ttsEarBtn) ttsEarBtn.classList.remove("speaking");
       }
 
-      function speakKorean(text, times, activeBtn) {
+      function speakKorean(text, times, isAutoPlay) {
         stopTTS();
-        if (!text || !("speechSynthesis" in window)) return;
+        if (ttsMuted || !text || !("speechSynthesis" in window)) {
+          updateTtsButtonUI();
+          return;
+        }
         const mySession = ttsSessionId;
         let remaining = Math.max(1, times || 1);
-
-        if (activeBtn) activeBtn.classList.add("speaking");
+        if (isAutoPlay) {
+          ttsAutoFinishedForCard = false;
+        }
+        updateTtsButtonUI();
 
         function speakOnce() {
-          if (mySession !== ttsSessionId || remaining <= 0) {
-            if (activeBtn) activeBtn.classList.remove("speaking");
+          if (mySession !== ttsSessionId || ttsMuted || remaining <= 0) {
+            if (isAutoPlay && remaining <= 0) {
+              ttsAutoFinishedForCard = true;
+            }
+            updateTtsButtonUI();
             return;
           }
           remaining -= 1;
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = "ko-KR";
-          utter.rate = 0.9;
+          const koVoice = pickKoreanVoice();
+          if (koVoice) utter.voice = koVoice;
+          utter.rate = 0.92;
           utter.onend = () => {
             if (mySession !== ttsSessionId) return;
-            if (remaining > 0) {
-              ttsRepeatTimer = setTimeout(speakOnce, 360);
-            } else if (activeBtn) {
-              activeBtn.classList.remove("speaking");
+            if (remaining > 0 && !ttsMuted) {
+              ttsRepeatTimer = setTimeout(speakOnce, 340);
+            } else {
+              if (isAutoPlay) ttsAutoFinishedForCard = true;
+              updateTtsButtonUI();
             }
           };
           utter.onerror = () => {
-            if (activeBtn) activeBtn.classList.remove("speaking");
+            if (isAutoPlay) ttsAutoFinishedForCard = true;
+            updateTtsButtonUI();
           };
           try {
             window.speechSynthesis.speak(utter);
           } catch (e) {
-            if (activeBtn) activeBtn.classList.remove("speaking");
+            if (isAutoPlay) ttsAutoFinishedForCard = true;
+            updateTtsButtonUI();
           }
         }
 
         speakOnce();
       }
 
-      if (ttsSpeakerBtn) {
-        ttsSpeakerBtn.addEventListener("click", () => {
-          const item = deck[currentIndex];
-          if (item) speakKorean(item.k, 1, ttsSpeakerBtn);
-        });
-      }
-
-      if (ttsEarBtn) {
-        ttsEarBtn.addEventListener("click", () => {
-          const item = deck[currentIndex];
-          if (item) speakKorean(item.k, 2, ttsEarBtn);
+      if (ttsToggleBtn) {
+        ttsToggleBtn.addEventListener("click", () => {
+          if (!ttsMuted && !ttsAutoFinishedForCard) {
+            // Mute while auto-playing
+            ttsMuted = true;
+            stopTTS();
+            updateTtsButtonUI();
+          } else if (ttsMuted) {
+            // Unmute and play once
+            ttsMuted = false;
+            const item = deck[currentIndex];
+            if (item) speakKorean(item.k, 1, false);
+          } else {
+            // Replay once after auto 3x finished
+            const item = deck[currentIndex];
+            if (item) speakKorean(item.k, 1, false);
+          }
         });
       }
 
@@ -1790,12 +1932,12 @@
         const s = loadStreak();
         if (hubStreakBadge) {
           const count = s.streak || 0;
-          hubStreakBadge.textContent = "🔥 " + count + "-day streak";
+          hubStreakBadge.textContent = count + "-day streak";
         }
         if (hubLastPlayed) {
           hubLastPlayed.textContent = s.lastPlayedDate
-            ? "Last played: " + s.lastPlayedDate + " · Saved in this browser"
-            : "Saved automatically in this browser";
+            ? "Last played: " + s.lastPlayedDate
+            : "Last played: Never";
         }
       }
 
@@ -2049,6 +2191,7 @@
         // 2. Keep all categories matching the search query in the horizontal carousel
         // (clicking a category pill scrolls to it instead of hiding the other 39)
         currentDisplayedCategories = MASTER_CATEGORIES.filter((cat) => {
+          if (filterReadyOnly && !getQuizzesForCategory(cat.id).some((item) => !item.isPlaceholder)) return false;
           if (!q) return true;
           const nameMatch = cat.name.toLowerCase().includes(q);
           const quizMatch = getQuizzesForCategory(cat.id).some((quiz) => quizMatchesSearch(quiz, cat));
@@ -2220,6 +2363,16 @@
         renderHub({ triggerHighlight: false });
         hubSearchInput.focus();
       });
+
+
+      if (hubFilterBtn) {
+        hubFilterBtn.addEventListener("click", () => {
+          filterReadyOnly = !filterReadyOnly;
+          hubFilterBtn.classList.toggle("active", filterReadyOnly);
+          hubFilterBtn.textContent = filterReadyOnly ? "Ready Only ✓" : "Filter";
+          renderHub();
+        });
+      }
 
       // View Helpers
       function hideAllViews() {
@@ -2414,7 +2567,9 @@
         flashcard.classList.remove("card-enter");
         void flashcard.offsetWidth;
         flashcard.classList.add("card-enter");
-        speakKorean(item.k, 3, ttsSpeakerBtn);
+        ttsAutoFinishedForCard = false;
+        updateTtsButtonUI();
+        speakKorean(item.k, 3, true);
       }
 
       function handleAnswer(side) {
@@ -2499,8 +2654,9 @@
 
         resultsHeading.textContent = timedOut ? "Time's Up!" : "Quiz Complete!";
         resultsSubtitle.textContent = selectedQuiz.title + " · Answered " + answered + " of " + deck.length + " words";
-        const earnedStar = answered > 0 && accuracy > 75;
-        statScore.innerHTML = correctCount + " / " + deck.length + (earnedStar ? '<span class="star-animated">⭐</span>' : "");
+        const earnedStar = answered > 0;
+        resultsHeading.innerHTML = (timedOut ? "Time's Up!" : "Quiz Complete!") + (earnedStar ? '<span class="star-animated">⭐</span>' : "");
+        statScore.textContent = correctCount + " / " + deck.length;
         statAccuracy.textContent = accuracy + "%";
         statTime.textContent = formatTime(timeUsed);
 
@@ -2569,6 +2725,20 @@
           handleAnswer("right");
         }
       });
+
+
+      // Auto-move progress carousel every 5s (still manually scrollable)
+      if (progressCarousel) {
+        let progressSlideIdx = 0;
+        setInterval(() => {
+          if (hubScreen.classList.contains("hidden")) return;
+          progressSlideIdx = (progressSlideIdx + 1) % 2;
+          progressCarousel.scrollTo({
+            left: progressSlideIdx * progressCarousel.clientWidth,
+            behavior: "smooth"
+          });
+        }, 5000);
+      }
 
       // Initial Hub Render
       renderHub();
