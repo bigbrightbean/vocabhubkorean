@@ -1139,12 +1139,23 @@
       opacity: 1;
       animation: classicFireFlicker 0.85s steps(4, end) infinite;
     }
+    @keyframes slowGoldGlow {
+      0%, 100% { filter: drop-shadow(0 0 2px rgba(253, 224, 71, 0.75)); }
+      50% { filter: drop-shadow(0 0 8px rgba(217, 155, 16, 0.98)); }
+    }
     .star-animated {
       display: inline-block;
-      animation: classicStarPop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both, starPulseSpin 2.4s ease-in-out 0.7s infinite;
+      animation: slowGoldGlow 3.2s ease-in-out infinite;
       transform-origin: center;
       margin-left: 4px;
-      filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.75));
+    }
+    .star-cat {
+      display: inline-block;
+      font-size: 12px;
+      line-height: 1;
+      vertical-align: middle;
+      margin-left: 4px;
+      animation: slowGoldGlow 3.2s ease-in-out infinite;
     }
     .icon-action-btn {
       display: inline-flex;
@@ -1390,10 +1401,10 @@
               <span class="text-lg" aria-hidden="true">🧊</span>
               <div class="flex flex-col min-w-0">
                 <span id="hub-freeze-text" class="text-xs sm:text-sm font-bold truncate" style="color: var(--text-primary);">1 Freeze Ready</span>
-                <span class="text-[11px] truncate" style="color: var(--text-muted);">Auto-saves your streak if you miss a day</span>
+                <span id="hub-freeze-sub" class="text-[11px] leading-snug" style="color: var(--text-muted);">Protects your streak if you miss a day</span>
               </div>
             </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);">Shield ON</span>
+            <button id="shield-toggle-btn" type="button" class="text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0 cursor-pointer transition-colors" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);">Shield ON</button>
           </div>
           <div class="progress-slide">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -2110,6 +2121,18 @@
         }
       }
 
+      function getStarCount(pct) {
+        if (pct >= 75) return 3;
+        if (pct >= 51) return 2;
+        return 1;
+      }
+
+      function renderStarsHtml(pct, cls) {
+        const count = getStarCount(pct);
+        const className = cls || "star-animated";
+        return '<span class="' + className + '">' + "⭐".repeat(count) + "</span>";
+      }
+
       function getQuizProgress(quizId) {
         const progress = loadProgress();
         return progress[quizId] || null;
@@ -2419,7 +2442,7 @@
                 '<button type="button" class="cat-quiz-btn' + (isDone ? ' completed' : '') + '"' + matchAttr + ' data-open-quiz="' + quiz.id + '">' +
                 '<span class="truncate">' + quiz.title + '</span>' +
                 (isDone
-                  ? '<span class="done-badge">✓ ' + (qp.bestScore || 0) + '/' + (qp.total || quiz.words.length) + ((qp.bestAccuracy || 0) >= 70 ? '<span class="star-animated">⭐</span>' : '') + '</span>'
+                  ? '<span class="done-badge">✓ ' + (qp.bestScore || 0) + '/' + (qp.total || quiz.words.length) + renderStarsHtml(qp.bestAccuracy || 0, "star-cat") + '</span>'
                   : '<span class="text-[10px] font-semibold shrink-0" style="color: var(--accent);">' + quiz.words.length + ' words →</span>') +
                 '</button>';
             }
@@ -2588,7 +2611,7 @@
         startQuizMeta.textContent = quiz.words.length + " rapid tap-choice vocabulary cards";
 
         if (qp && qp.completed) {
-          startQuizBest.innerHTML = "✓ Best: " + qp.bestScore + "/" + qp.total + (hasStar ? '<span class="star-animated">⭐</span>' : "") + " · " + qp.lastPlayed;
+          startQuizBest.innerHTML = "✓ Best: " + qp.bestScore + "/" + qp.total + renderStarsHtml(qp.bestAccuracy || 0, "star-animated") + " · " + qp.lastPlayed;
           startQuizBest.classList.remove("hidden");
         } else {
           startQuizBest.classList.add("hidden");
@@ -2638,6 +2661,43 @@
           topTimerBadge.classList.add("timer-urgent");
         } else {
           topTimerBadge.classList.remove("timer-urgent");
+        }
+      }
+
+      function spawnConfettiRain(durationMs) {
+        const colors = ["#22c55e", "#4ade80", "#facc15", "#eab308", "#38bdf8", "#a78bfa", "#fb7185", "#f97316", "#ffffff"];
+        const total = 75;
+        const maxDur = durationMs || 3400;
+
+        for (let i = 0; i < total; i++) {
+          const p = document.createElement("div");
+          p.className = "confetti-particle";
+          const size = 6 + Math.random() * 6;
+          p.style.width = size + "px";
+          p.style.height = (Math.random() > 0.35 ? size * 0.65 : size) + "px";
+          p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          p.style.left = (Math.random() * 100) + "vw";
+          p.style.top = "-16px";
+          if (Math.random() > 0.6) p.style.borderRadius = "50%";
+          document.body.appendChild(p);
+
+          const driftX = (Math.random() - 0.5) * 140;
+          const rot = (Math.random() - 0.5) * 900;
+          const delay = Math.random() * 750;
+          const dur = (maxDur - 700) + Math.random() * 900;
+
+          if (p.animate) {
+            p.animate(
+              [
+                { transform: "translate(0, 0) rotate(0deg)", opacity: 1 },
+                { transform: "translate(" + (driftX * 0.5) + "px, 55vh) rotate(" + (rot * 0.5) + "deg)", opacity: 0.95 },
+                { transform: "translate(" + driftX + "px, 110vh) rotate(" + rot + "deg)", opacity: 0 }
+              ],
+              { duration: dur, delay: delay, easing: "cubic-bezier(0.25, 0.46, 0.45, 0.94)", fill: "forwards" }
+            ).onfinish = function () { p.remove(); };
+          } else {
+            p.remove();
+          }
         }
       }
 
@@ -2906,12 +2966,10 @@
         resultsHeading.textContent = timedOut ? "Time's Up!" : "Quiz Complete!";
         resultsSubtitle.textContent = selectedQuiz.title + " · Answered " + answered + " of " + deck.length + " words";
         const earnedStar = answered > 0;
-        resultsHeading.innerHTML = (timedOut ? "Time's Up!" : "Quiz Complete!") + (earnedStar ? '<span class="star-animated">⭐</span>' : "");
+        const scorePct = deck.length > 0 ? Math.round((correctCount / deck.length) * 100) : 0;
+        resultsHeading.innerHTML = (timedOut ? "Time's Up!" : "Quiz Complete!") + (answered > 0 ? renderStarsHtml(scorePct, "star-animated") : "");
         setTimeout(() => {
-          spawnConfettiBurst(resultsHeading);
-          if (resultsScreen.firstElementChild) {
-            spawnConfettiBurst(resultsScreen.firstElementChild);
-          }
+          spawnConfettiRain(3600);
         }, 120);
         statScore.textContent = correctCount + " / " + deck.length;
         statAccuracy.textContent = accuracy + "%";
@@ -3025,6 +3083,42 @@
             }
           }
         }, 5000);
+      }
+
+      const shieldToggleBtn = document.getElementById("shield-toggle-btn");
+      const hubFreezeSub = document.getElementById("hub-freeze-sub");
+      const SHIELD_STORAGE_KEY = "vocab_hub_shield_on";
+      let shieldEnabled = true;
+      try {
+        const savedShield = localStorage.getItem(SHIELD_STORAGE_KEY);
+        if (savedShield === "false") shieldEnabled = false;
+      } catch (e) {}
+
+      function renderShieldBtn() {
+        if (!shieldToggleBtn) return;
+        if (shieldEnabled) {
+          shieldToggleBtn.textContent = "Shield ON";
+          shieldToggleBtn.style.backgroundColor = "var(--accent-soft)";
+          shieldToggleBtn.style.color = "var(--accent)";
+          shieldToggleBtn.style.borderColor = "var(--accent)";
+          if (hubFreezeSub) hubFreezeSub.textContent = "Protects your streak if you miss a day";
+        } else {
+          shieldToggleBtn.textContent = "Shield OFF";
+          shieldToggleBtn.style.backgroundColor = "var(--bg-elevated)";
+          shieldToggleBtn.style.color = "var(--text-muted)";
+          shieldToggleBtn.style.borderColor = "var(--border-subtle)";
+          if (hubFreezeSub) hubFreezeSub.textContent = "Tap Shield ON to protect your streak";
+        }
+      }
+
+      if (shieldToggleBtn) {
+        renderShieldBtn();
+        shieldToggleBtn.addEventListener("click", () => {
+          shieldEnabled = !shieldEnabled;
+          try { localStorage.setItem(SHIELD_STORAGE_KEY, String(shieldEnabled)); } catch (e) {}
+          renderShieldBtn();
+          showToast(shieldEnabled ? "Streak Shield turned ON." : "Streak Shield turned OFF.");
+        });
       }
 
       // Initial Hub Render
