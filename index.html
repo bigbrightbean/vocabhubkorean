@@ -305,7 +305,7 @@
 
     .ad-viewport {
       width: 100%;
-      height: 80px; /* Standard 320x80 mobile banner height */
+      height: 80px;
       border-radius: 16px;
       overflow: hidden;
       background-color: var(--bg-card);
@@ -1044,7 +1044,7 @@
         <div id="start-quiz-icon" class="text-5xl">🍜</div>
         <div>
           <h2 id="start-quiz-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--text-primary);">
-            Food & Dining Essentials
+            Food &amp; Dining Essentials
           </h2>
           <p id="start-quiz-meta" class="text-sm mt-1" style="color: var(--text-secondary);">
             100 rapid tap-choice vocabulary cards
@@ -1198,15 +1198,6 @@
     (function () {
       "use strict";
 
-      if (typeof MASTER_CATEGORIES === "undefined" || typeof MASTER_WORDLIST === "undefined") {
-        document.body.innerHTML =
-          '<div style="padding:2rem;text-align:center;font-family:Inter,sans-serif;">' +
-          '<h2 style="font-size:1.25rem;font-weight:700;">Missing vocab_data.js</h2>' +
-          '<p style="opacity:0.8;margin-top:0.5rem;">Make sure <code>vocab_data.js</code> is in the same folder as <code>index.html</code>.</p>' +
-          '</div>';
-        return;
-      }
-
       const TOTAL_TIME_SECONDS = 600;
       const THEME_STORAGE_KEY = "korean_vocab_hub_theme";
       const PROGRESS_STORAGE_KEY = "vocab_hub_progress_v1";
@@ -1214,6 +1205,7 @@
 
       // =========================================================================
       // TOP ADVERTISEMENT CAROUSEL (10 Placeholder Ads, Auto-On + Swipe + Dots)
+      // Always initializes even if vocab_data.js is missing.
       // =========================================================================
       const AD_COUNT = 10;
       const AD_INTERVAL_MS = 4000;
@@ -1225,6 +1217,16 @@
       let touchStartX = 0;
       let touchEndX = 0;
 
+      function updateAdDimensionLabels() {
+        if (!adViewport) return;
+        const rect = adViewport.getBoundingClientRect();
+        const w = Math.round(rect.width) || 320;
+        const h = Math.round(rect.height) || 80;
+        document.querySelectorAll(".ad-dim-label").forEach((el) => {
+          el.textContent = "Ad space: " + w + " × " + h + " px  |  Standard: 320 × 80 px (@2x: 640 × 160 px)";
+        });
+      }
+
       function initAdCarousel() {
         adTrack.innerHTML = "";
         adDotsContainer.innerHTML = "";
@@ -1234,10 +1236,10 @@
           slide.className = "ad-slide";
           slide.innerHTML =
             '<div class="text-xs sm:text-sm font-bold tracking-tight" style="color: var(--text-primary);">' +
-              'Ad Space ' + (i + 1) + ' of ' + AD_COUNT + ' · Placeholder Banner' +
+              'Placeholder Ad ' + (i + 1) + ' / ' + AD_COUNT + ' · 320 × 80 px' +
             '</div>' +
-            '<div class="text-[10px] sm:text-[11px] font-medium mt-0.5" style="color: var(--text-muted);">' +
-              'Recommended size: 320 × 80 px (4:1 ratio) · Retina @2x: 640 × 160 px' +
+            '<div class="ad-dim-label text-[10px] sm:text-[11px] font-medium mt-0.5" style="color: var(--text-muted);">' +
+              'Ad space: 320 × 80 px  |  Standard: 320 × 80 px (@2x: 640 × 160 px)' +
             '</div>';
           adTrack.appendChild(slide);
 
@@ -1253,6 +1255,9 @@
           });
           adDotsContainer.appendChild(dot);
         }
+
+        updateAdDimensionLabels();
+        window.addEventListener("resize", updateAdDimensionLabels);
 
         // Touch swipe support for mobile users
         adViewport.addEventListener("touchstart", (e) => {
@@ -1299,6 +1304,25 @@
       }
 
       initAdCarousel();
+
+      // Guard if vocab_data.js is missing or not in the same folder
+      if (typeof MASTER_CATEGORIES === "undefined" || typeof MASTER_WORDLIST === "undefined") {
+        const categoriesGridEl = document.getElementById("hub-categories-grid");
+        const filterStripEl = document.getElementById("hub-filter-strip");
+        if (filterStripEl) {
+          filterStripEl.innerHTML =
+            '<div class="text-xs font-semibold px-3 py-2 rounded-xl" style="background-color: var(--error-bg); color: var(--error-text); border: 1px solid var(--error-border);">' +
+            'Could not load <code>vocab_data.js</code>. Place <code>vocab_data.js</code> in the same folder as <code>index.html</code>.' +
+            '</div>';
+        }
+        if (categoriesGridEl) {
+          categoriesGridEl.innerHTML =
+            '<div class="app-card category-slide-card p-5 text-center text-sm" style="color: var(--error-text); border-color: var(--error-border); background-color: var(--error-bg);">' +
+            '<strong>Missing vocab_data.js</strong> — Make sure <code>vocab_data.js</code> is saved in the exact same folder as this <code>index.html</code> file and refresh.' +
+            '</div>';
+        }
+        return;
+      }
 
       // State
       let activeCategoryFilter = "all";
@@ -1608,7 +1632,7 @@
             const matchAttr = quizIsMatch ? ' data-search-hit="true"' : "";
             if (quiz.isPlaceholder) {
               quizListHtml +=
-                '<button type="button" class="cat-quiz-btn placeholder"' + matchAttr + ' data-placeholder-quiz="' + quiz.title.replace(/"/g, """) + '">' +
+                '<button type="button" class="cat-quiz-btn placeholder"' + matchAttr + ' data-placeholder-quiz="' + quiz.title.replace(/"/g, "&quot;") + '">' +
                 '<span class="truncate">' + quiz.title + '</span>' +
                 '<span class="soon-badge">Soon</span>' +
                 '</button>';
