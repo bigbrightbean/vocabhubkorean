@@ -1354,21 +1354,9 @@
         </form>
       </div>
 
-      <!-- Progress Summary Carousel (Slide 1: Quizzes Completed | Slide 2: Daily Streak & Last Played) -->
+      <!-- Progress Summary Carousel (Slide 1: Fire Streak | Slide 2: Completed | Slide 3: Freeze Charge | Slide 4: How to Pick) -->
       <div id="progress-summary-card" class="app-card overflow-hidden">
         <div id="progress-carousel" class="progress-carousel">
-          <div class="progress-slide">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-lg" aria-hidden="true">🏆</span>
-              <div class="flex flex-col min-w-0">
-                <span id="hub-progress-text" class="text-xs sm:text-sm font-bold truncate" style="color: var(--text-primary);">0 / 3 ready quizzes completed</span>
-                <span class="text-[11px]" style="color: var(--text-muted);">Saved automatically in this browser</span>
-              </div>
-            </div>
-            <button id="reset-progress-btn" type="button" class="btn-secondary px-3 py-1 text-[11px] shrink-0">
-              Reset
-            </button>
-          </div>
           <div class="progress-slide">
             <div class="flex items-center gap-2.5 min-w-0">
               <div id="streak-flames" class="flex items-center gap-0.5 shrink-0" aria-label="5-day fire streak">
@@ -1384,6 +1372,37 @@
               </div>
             </div>
             <span class="text-[10px] font-semibold shrink-0" style="color: var(--text-muted);">5-day cycle</span>
+          </div>
+          <div class="progress-slide">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-lg" aria-hidden="true">🏆</span>
+              <div class="flex flex-col min-w-0">
+                <span id="hub-progress-text" class="text-xs sm:text-sm font-bold truncate" style="color: var(--text-primary);">0 / 3 ready quizzes completed</span>
+                <span class="text-[11px]" style="color: var(--text-muted);">Saved automatically in this browser</span>
+              </div>
+            </div>
+            <button id="reset-progress-btn" type="button" class="btn-secondary px-3 py-1 text-[11px] shrink-0">
+              Reset
+            </button>
+          </div>
+          <div class="progress-slide">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-lg" aria-hidden="true">🧊</span>
+              <div class="flex flex-col min-w-0">
+                <span id="hub-freeze-text" class="text-xs sm:text-sm font-bold truncate" style="color: var(--text-primary);">1 Freeze Ready</span>
+                <span class="text-[11px] truncate" style="color: var(--text-muted);">Auto-saves your streak if you miss a day</span>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);">Shield ON</span>
+          </div>
+          <div class="progress-slide">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-lg" aria-hidden="true">✨</span>
+              <div class="flex flex-col min-w-0">
+                <span class="text-xs sm:text-sm font-bold truncate" style="color: var(--text-primary);">How to pick a quiz</span>
+                <span class="text-[11px] leading-snug" style="color: var(--text-muted);">Tap a category pill or swipe the cards, pick any quiz, and tap the matching meaning!</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1432,9 +1451,14 @@
           Tap the matching English meaning on the Left or Right for each Korean word. The 10-minute timer starts only when you click Start Quiz.
         </p>
 
-        <button id="start-btn" type="button" class="btn-primary px-9 py-3.5 text-base tracking-wide mt-1">
-          Start Quiz
-        </button>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 mt-1">
+          <button id="start-btn" type="button" class="btn-primary px-8 py-3.5 text-base tracking-wide">
+            Start Quiz
+          </button>
+          <button id="start-retry-wrong-btn" type="button" class="btn-secondary hidden px-6 py-3.5 text-base tracking-wide">
+            Retry Incorrect
+          </button>
+        </div>
       </div>
     </section>
 
@@ -1568,14 +1592,21 @@
             </h3>
             <span id="wordlist-page-indicator" class="text-xs font-semibold tabular-nums" style="color: var(--text-secondary);">1–10</span>
           </div>
-          <div class="flex items-center gap-2 w-full sm:w-auto">
+          <div class="search-bar-wrap w-full sm:w-64">
             <input
               id="wordlist-search"
               type="text"
               placeholder="Filter Korean, rom, or English..."
-              class="search-input px-3.5 py-2 text-sm flex-1 sm:w-56"
+              class="search-bar-input"
+              autocomplete="off"
             />
-            <button id="wordlist-filter-btn" type="button" class="filter-action-btn py-2 px-3">Filter</button>
+            <button
+              id="wordlist-search-clear"
+              type="button"
+              class="search-clear-btn hidden"
+              aria-label="Clear wordlist filter"
+              title="Clear filter"
+            >×</button>
           </div>
         </div>
 
@@ -1999,13 +2030,16 @@
         }
       }
 
-      function recordQuizCompletion(quizId, score, total, accuracy) {
+      function recordQuizCompletion(quizId, score, total, accuracy, missedWords) {
         const progress = loadProgress();
         const prev = progress[quizId];
         const nowIso = new Date().toISOString().slice(0, 10);
         const bestScore = prev ? Math.max(prev.bestScore || 0, score) : score;
         const bestAccuracy = prev ? Math.max(prev.bestAccuracy || 0, accuracy) : accuracy;
         const attempts = prev ? (prev.attempts || 0) + 1 : 1;
+        const savedMissed = Array.isArray(missedWords)
+          ? missedWords.map((w) => ({ k: w.k, r: w.r, e: w.e }))
+          : (prev && Array.isArray(prev.missedWords) ? prev.missedWords : []);
 
         progress[quizId] = {
           completed: true,
@@ -2013,7 +2047,8 @@
           total: total,
           bestAccuracy: bestAccuracy,
           attempts: attempts,
-          lastPlayed: nowIso
+          lastPlayed: nowIso,
+          missedWords: savedMissed
         };
         saveProgress(progress);
         updateDailyStreak();
@@ -2384,7 +2419,7 @@
                 '<button type="button" class="cat-quiz-btn' + (isDone ? ' completed' : '') + '"' + matchAttr + ' data-open-quiz="' + quiz.id + '">' +
                 '<span class="truncate">' + quiz.title + '</span>' +
                 (isDone
-                  ? '<span class="done-badge">✓ ' + qp.bestAccuracy + '%' + (hasStar ? '<span class="star-animated">⭐</span>' : '') + '</span>'
+                  ? '<span class="done-badge">✓ ' + (qp.bestScore || 0) + '/' + (qp.total || quiz.words.length) + ((qp.bestAccuracy || 0) >= 70 ? '<span class="star-animated">⭐</span>' : '') + '</span>'
                   : '<span class="text-[10px] font-semibold shrink-0" style="color: var(--accent);">' + quiz.words.length + ' words →</span>') +
                 '</button>';
             }
@@ -2546,17 +2581,28 @@
         remainingSeconds = TOTAL_TIME_SECONDS;
         updateTimerUI();
 
-        const hasStar = qp && qp.completed && qp.bestAccuracy > 75;
+        const hasStar = qp && qp.completed && (qp.bestAccuracy || 0) >= 70;
         topBarTitle.textContent = quiz.title;
         startQuizIcon.textContent = cat.icon;
         startQuizTitle.textContent = quiz.title;
         startQuizMeta.textContent = quiz.words.length + " rapid tap-choice vocabulary cards";
 
         if (qp && qp.completed) {
-          startQuizBest.innerHTML = "✓ Best: " + qp.bestScore + "/" + qp.total + " (" + qp.bestAccuracy + "%)" + (hasStar ? '<span class="star-animated">⭐</span>' : "") + " · " + qp.lastPlayed;
+          startQuizBest.innerHTML = "✓ Best: " + qp.bestScore + "/" + qp.total + (hasStar ? '<span class="star-animated">⭐</span>' : "") + " · " + qp.lastPlayed;
           startQuizBest.classList.remove("hidden");
         } else {
           startQuizBest.classList.add("hidden");
+        }
+
+        const startRetryWrongBtn = document.getElementById("start-retry-wrong-btn");
+        if (startRetryWrongBtn) {
+          const hasMissed = qp && qp.completed && Array.isArray(qp.missedWords) && qp.missedWords.length > 0;
+          if (hasMissed) {
+            startRetryWrongBtn.textContent = "Retry Incorrect (" + qp.missedWords.length + ")";
+            startRetryWrongBtn.classList.remove("hidden");
+          } else {
+            startRetryWrongBtn.classList.add("hidden");
+          }
         }
 
         quizTopBar.classList.remove("hidden");
@@ -2854,13 +2900,19 @@
 
         // Save completion in localStorage
         if (answered > 0 && selectedQuiz) {
-          recordQuizCompletion(selectedQuiz.id, correctCount, deck.length, accuracy);
+          recordQuizCompletion(selectedQuiz.id, correctCount, deck.length, accuracy, wrongHistory);
         }
 
         resultsHeading.textContent = timedOut ? "Time's Up!" : "Quiz Complete!";
         resultsSubtitle.textContent = selectedQuiz.title + " · Answered " + answered + " of " + deck.length + " words";
         const earnedStar = answered > 0;
         resultsHeading.innerHTML = (timedOut ? "Time's Up!" : "Quiz Complete!") + (earnedStar ? '<span class="star-animated">⭐</span>' : "");
+        setTimeout(() => {
+          spawnConfettiBurst(resultsHeading);
+          if (resultsScreen.firstElementChild) {
+            spawnConfettiBurst(resultsScreen.firstElementChild);
+          }
+        }, 120);
         statScore.textContent = correctCount + " / " + deck.length;
         statAccuracy.textContent = accuracy + "%";
         statTime.textContent = formatTime(timeUsed);
@@ -2900,6 +2952,7 @@
 
         wordlistTitle.textContent = "Complete Wordlist (All " + selectedQuiz.words.length + " Words)";
         wordlistSearch.value = "";
+        if (wordlistSearchClear) wordlistSearchClear.classList.add("hidden");
         renderWordlist("");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -2908,6 +2961,16 @@
       backToHubBtn.addEventListener("click", showHub);
       resultsHubBtn.addEventListener("click", showHub);
       startBtn.addEventListener("click", () => startQuiz());
+      const startRetryWrongBtnEl = document.getElementById("start-retry-wrong-btn");
+      if (startRetryWrongBtnEl) {
+        startRetryWrongBtnEl.addEventListener("click", () => {
+          if (!selectedQuiz) return;
+          const qp = getQuizProgress(selectedQuiz.id);
+          if (qp && Array.isArray(qp.missedWords) && qp.missedWords.length > 0) {
+            startQuiz(qp.missedWords);
+          }
+        });
+      }
       playAgainBtn.addEventListener("click", () => startQuiz());
       if (retryWrongBtn) {
         retryWrongBtn.addEventListener("click", () => {
@@ -2918,9 +2981,18 @@
       finishEarlyBtn.addEventListener("click", () => endQuiz(false));
       choiceLeftBtn.addEventListener("click", () => handleAnswer("left"));
       choiceRightBtn.addEventListener("click", () => handleAnswer("right"));
-      wordlistSearch.addEventListener("input", (e) => renderWordlist(e.target.value));
-      if (wordlistFilterBtn) {
-        wordlistFilterBtn.addEventListener("click", () => renderWordlist(wordlistSearch.value));
+      const wordlistSearchClear = document.getElementById("wordlist-search-clear");
+      wordlistSearch.addEventListener("input", (e) => {
+        if (wordlistSearchClear) wordlistSearchClear.classList.toggle("hidden", !e.target.value);
+        renderWordlist(e.target.value);
+      });
+      if (wordlistSearchClear) {
+        wordlistSearchClear.addEventListener("click", () => {
+          wordlistSearch.value = "";
+          wordlistSearchClear.classList.add("hidden");
+          renderWordlist("");
+          wordlistSearch.focus();
+        });
       }
 
       document.addEventListener("keydown", (e) => {
@@ -2940,12 +3012,12 @@
         let progressSlideIdx = 0;
         setInterval(() => {
           if (hubScreen.classList.contains("hidden")) return;
-          progressSlideIdx = (progressSlideIdx + 1) % 2;
+          progressSlideIdx = (progressSlideIdx + 1) % 4;
           progressCarousel.scrollTo({
             left: progressSlideIdx * progressCarousel.clientWidth,
             behavior: "smooth"
           });
-          if (progressSlideIdx === 1) {
+          if (progressSlideIdx === 0) {
             const s = loadStreak();
             if ((s.streak || 0) >= 5 && !confettiShownForStreakCycle) {
               confettiShownForStreakCycle = true;
