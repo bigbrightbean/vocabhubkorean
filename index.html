@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vocab Hub</title>
+  <title>Vocab Tap</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1368,10 +1368,10 @@
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div class="flex flex-col gap-1">
           <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight" style="color: var(--text-primary);">
-            Vocab Hub
+            Vocab Tap
           </h1>
           <p id="hub-subtitle" class="text-sm sm:text-base" style="color: var(--text-secondary);">
-            Interactive rapid tap-choice vocabulary trainer
+            100 words. 10 mins. Tap fast!
           </p>
         </div>
 
@@ -2201,15 +2201,15 @@
         }
       }
 
-      function getStarCountByWords(correctWords) {
-        const n = Number(correctWords) || 0;
-        if (n >= 75) return 3;
-        if (n >= 51) return 2;
+      function getStarCountByWords(correctWords, accuracyPct) {
+        const pct = Number(accuracyPct) || 0;
+        if (pct >= 75) return 3;
+        if (pct >= 51) return 2;
         return 1;
       }
 
       function renderStarsHtml(correctWords, accuracyPct, cls) {
-        const count = getStarCountByWords(correctWords);
+        const count = getStarCountByWords(correctWords, accuracyPct);
         const className = cls || "star-animated";
         const pct = Number(accuracyPct) || 0;
         const trophyHtml = pct >= 95 ? '<span class="trophy-glow" title="95%+ accuracy trophy!">🏆</span>' : "";
@@ -2390,7 +2390,7 @@
         const progress = loadProgress();
         const completedCount = readyQuizzesAll.filter((item) => progress[item.id] && progress[item.id].completed).length;
 
-        hubSubtitle.textContent = "Interactive rapid tap-choice vocabulary trainer";
+        hubSubtitle.textContent = "100 words. 10 mins. Tap fast!";
         hubProgressText.textContent = completedCount + " / " + readyTotal + " ready quizzes completed";
         renderStreakUI();
 
@@ -3043,7 +3043,7 @@
 
         // Save completion in localStorage
         if (answered > 0 && selectedQuiz) {
-          recordQuizCompletion(selectedQuiz.id, correctCount, deck.length, accuracy, wrongHistory);
+          recordQuizCompletion(selectedQuiz.id, correctCount, answered, accuracy, wrongHistory);
         }
 
         resultsHeading.textContent = timedOut ? "Time's Up!" : "Quiz Complete!";
@@ -3054,7 +3054,7 @@
         setTimeout(() => {
           spawnConfettiRain(3600);
         }, 120);
-        statScore.textContent = correctCount + " / " + deck.length;
+        statScore.textContent = correctCount + " / " + answered;
         statAccuracy.textContent = accuracy + "%";
         statTime.textContent = formatTime(timeUsed);
 
@@ -3096,12 +3096,12 @@
               row.style.backgroundColor = "var(--error-bg)";
               row.style.border = "1.5px solid var(--error-border)";
               row.innerHTML =
-                '<div class="flex flex-col min-w-0">' +
-                '<span class="font-ko text-sm sm:text-base font-bold truncate" style="color: #000000;">' + item.k + '</span>' +
-                '<span class="text-[10px] truncate" style="color: var(--text-secondary);">' + item.r + '</span>' +
+                '<span class="text-xs font-semibold text-red-500 line-through break-words leading-snug text-left">' + item.tapped + '</span>' +
+                '<div class="flex flex-col items-center text-center min-w-0">' +
+                '<span class="font-ko text-sm sm:text-base font-bold break-words leading-snug" style="color: #000000;">' + item.k + '</span>' +
+                '<span class="text-[10px] break-words leading-snug" style="color: var(--text-secondary);">' + item.r + '</span>' +
                 '</div>' +
-                '<span class="text-xs font-semibold text-red-500 line-through truncate text-center">' + item.tapped + '</span>' +
-                '<span class="text-xs font-semibold truncate text-right" style="color: var(--success-border);">✓ ' + item.e + '</span>';
+                '<span class="text-xs font-semibold break-words leading-snug text-right" style="color: var(--success-border);">✓ ' + item.e + '</span>';
               stack.appendChild(row);
             });
             pageEl.appendChild(stack);
