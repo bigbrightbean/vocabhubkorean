@@ -293,7 +293,7 @@
     }
 
     /* =========================================================================
-       TOP ADVERTISEMENT CAROUSEL (320 × 80 px recommended / 4:1 ratio)
+       ADVERTISEMENT CAROUSELS (Top: 80px tall | Bottom: 150px tall)
     ========================================================================= */
     .ad-carousel-wrap {
       width: 100%;
@@ -312,6 +312,10 @@
       border: 1.5px dashed var(--border-subtle);
       position: relative;
       touch-action: pan-y;
+    }
+
+    .ad-viewport-bottom {
+      height: 150px;
     }
 
     .ad-track {
@@ -601,7 +605,7 @@
       overflow-y: hidden;
       scroll-snap-type: x mandatory;
       gap: 12px;
-      padding-bottom: 8px;
+      padding-bottom: 4px;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: thin;
       scrollbar-color: var(--border-subtle) transparent;
@@ -629,6 +633,38 @@
       width: 100%;
       scroll-snap-align: center;
       scroll-snap-stop: always;
+    }
+
+    /* Compact arrow buttons beside "1 of 40" counter */
+    .cat-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .cat-nav-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .cat-nav-btn:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+
+    .cat-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
     }
 
     .cat-pill {
@@ -662,7 +698,7 @@
     .cat-header-btn {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       width: 100%;
       text-align: left;
       background: transparent;
@@ -678,14 +714,14 @@
       gap: 8px;
       width: 100%;
       text-align: left;
-      padding: 8px 10px;
-      border-radius: 12px;
+      padding: 6px 10px;
+      border-radius: 10px;
       background-color: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       font-weight: 600;
-      line-height: 1.25;
+      line-height: 1.2;
       cursor: pointer;
       transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
     }
@@ -719,11 +755,11 @@
     }
 
     .soon-badge {
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 9999px;
       background-color: var(--bg-elevated);
       color: var(--text-muted);
@@ -734,7 +770,7 @@
     .done-badge {
       font-size: 10px;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 9999px;
       background-color: var(--success-bg);
       color: var(--success-text);
@@ -902,10 +938,10 @@
   </style>
 </head>
 <body>
-  <div class="w-full max-w-2xl px-4 py-5 sm:py-7 flex flex-col gap-5">
+  <div class="w-full max-w-2xl px-4 py-4 sm:py-6 flex flex-col gap-4">
     <!-- Persistent Top Header -->
     <header class="flex flex-col gap-3">
-      <!-- Auto-Rotating Advertisement Space (10 Slides + Swipe + 10 Dots) -->
+      <!-- Auto-Rotating Top Advertisement Space (10 Slides + Swipe + 10 Dots) -->
       <section class="ad-carousel-wrap" aria-label="Sponsored advertisements">
         <div id="ad-viewport" class="ad-viewport">
           <span class="ad-badge">AD</span>
@@ -962,7 +998,7 @@
     <!-- =======================================================================
          VIEW 1: MAIN HUB
     ======================================================================= -->
-    <main id="hub-screen" class="flex flex-col gap-5">
+    <main id="hub-screen" class="flex flex-col gap-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div class="flex flex-col gap-1">
           <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight" style="color: var(--text-primary);">
@@ -1022,17 +1058,18 @@
       <nav id="hub-filter-strip" class="cat-filter-strip" aria-label="Category filter"></nav>
 
       <!-- All 40 Categories (One visible at a time, horizontal scroll) -->
-      <div id="categories-section" class="flex flex-col gap-3 pt-1">
-        <div class="flex items-center justify-between">
+      <div id="categories-section" class="flex flex-col gap-2 pt-1">
+        <div class="flex items-center justify-between gap-2">
           <h2 id="categories-section-title" class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">
             All Categories (40)
           </h2>
-          <span id="categories-count-badge" class="text-xs font-semibold" style="color: var(--text-secondary);"></span>
+          <div class="flex items-center gap-2">
+            <button id="cat-prev-btn" type="button" class="cat-nav-btn" aria-label="Previous category" title="Previous category">←</button>
+            <span id="categories-count-badge" class="text-xs font-semibold tabular-nums min-w-[54px] text-center" style="color: var(--text-secondary);">1 of 40</span>
+            <button id="cat-next-btn" type="button" class="cat-nav-btn" aria-label="Next category" title="Next category">→</button>
+          </div>
         </div>
         <div id="hub-categories-grid" class="categories-carousel" aria-label="Categories carousel"></div>
-        <p class="text-center text-[11px]" style="color: var(--text-muted);">
-          Swipe or scroll horizontally to browse other categories →
-        </p>
       </div>
     </main>
 
@@ -1189,6 +1226,17 @@
         </div>
       </div>
     </section>
+
+    <!-- Persistent Bottom Taller Advertisement Space (10 Slides + Swipe + 10 Dots) -->
+    <footer class="w-full pt-1 pb-2">
+      <section class="ad-carousel-wrap" aria-label="Bottom sponsored advertisements">
+        <div id="ad-bottom-viewport" class="ad-viewport ad-viewport-bottom">
+          <span class="ad-badge">AD</span>
+          <div id="ad-bottom-track" class="ad-track"></div>
+        </div>
+        <div id="ad-bottom-dots" class="ad-dots" role="tablist" aria-label="Bottom advertisement slides"></div>
+      </section>
+    </footer>
   </div>
 
   <!-- External Data File: Categories & Wordlists -->
@@ -1204,106 +1252,129 @@
       const VALID_THEMES = ["dark", "light", "peach", "mint", "lavender", "sky", "rose", "butter", "sage"];
 
       // =========================================================================
-      // TOP ADVERTISEMENT CAROUSEL (10 Placeholder Ads, Auto-On + Swipe + Dots)
-      // Always initializes even if vocab_data.js is missing.
+      // REUSABLE ADVERTISEMENT CAROUSEL (Top 80px + Bottom 150px)
       // =========================================================================
-      const AD_COUNT = 10;
-      const AD_INTERVAL_MS = 4000;
-      const adViewport = document.getElementById("ad-viewport");
-      const adTrack = document.getElementById("ad-track");
-      const adDotsContainer = document.getElementById("ad-dots");
-      let currentAdIndex = 0;
-      let adTimer = null;
-      let touchStartX = 0;
-      let touchEndX = 0;
+      function createAdCarousel(config) {
+        const count = config.count || 10;
+        const intervalMs = config.intervalMs || 4000;
+        const viewport = document.getElementById(config.viewportId);
+        const track = document.getElementById(config.trackId);
+        const dotsContainer = document.getElementById(config.dotsId);
+        const stdLabel = config.standardLabel;
+        const retinaLabel = config.retinaLabel;
+        const labelPrefix = config.labelPrefix || "Placeholder Ad";
 
-      function updateAdDimensionLabels() {
-        if (!adViewport) return;
-        const rect = adViewport.getBoundingClientRect();
-        const w = Math.round(rect.width) || 320;
-        const h = Math.round(rect.height) || 80;
-        document.querySelectorAll(".ad-dim-label").forEach((el) => {
-          el.textContent = "Ad space: " + w + " × " + h + " px  |  Standard: 320 × 80 px (@2x: 640 × 160 px)";
-        });
-      }
+        if (!viewport || !track || !dotsContainer) return;
 
-      function initAdCarousel() {
-        adTrack.innerHTML = "";
-        adDotsContainer.innerHTML = "";
+        let currentIndex = 0;
+        let timer = null;
+        let touchStartX = 0;
+        let touchEndX = 0;
 
-        for (let i = 0; i < AD_COUNT; i++) {
+        function updateDimensions() {
+          const rect = viewport.getBoundingClientRect();
+          const w = Math.round(rect.width) || config.fallbackWidth;
+          const h = Math.round(rect.height) || config.fallbackHeight;
+          track.querySelectorAll(".ad-dim-label").forEach((el) => {
+            el.textContent = "Ad space: " + w + " × " + h + " px  |  Standard: " + stdLabel + " (@2x: " + retinaLabel + ")";
+          });
+        }
+
+        function goTo(index) {
+          currentIndex = index;
+          track.style.transform = "translateX(-" + (currentIndex * 100) + "%)";
+          dotsContainer.querySelectorAll(".ad-dot").forEach((dot, idx) => {
+            const isActive = idx === currentIndex;
+            dot.classList.toggle("active", isActive);
+            dot.setAttribute("aria-selected", isActive ? "true" : "false");
+          });
+        }
+
+        function startTimer() {
+          clearInterval(timer);
+          timer = setInterval(() => {
+            goTo((currentIndex + 1) % count);
+          }, intervalMs);
+        }
+
+        track.innerHTML = "";
+        dotsContainer.innerHTML = "";
+
+        for (let i = 0; i < count; i++) {
           const slide = document.createElement("div");
           slide.className = "ad-slide";
           slide.innerHTML =
             '<div class="text-xs sm:text-sm font-bold tracking-tight" style="color: var(--text-primary);">' +
-              'Placeholder Ad ' + (i + 1) + ' / ' + AD_COUNT + ' · 320 × 80 px' +
+              labelPrefix + ' ' + (i + 1) + ' / ' + count + ' · ' + stdLabel +
             '</div>' +
-            '<div class="ad-dim-label text-[10px] sm:text-[11px] font-medium mt-0.5" style="color: var(--text-muted);">' +
-              'Ad space: 320 × 80 px  |  Standard: 320 × 80 px (@2x: 640 × 160 px)' +
+            '<div class="ad-dim-label text-[10px] sm:text-[11px] font-medium mt-1" style="color: var(--text-muted);">' +
+              'Ad space: ' + stdLabel + '  |  Standard: ' + stdLabel + ' (@2x: ' + retinaLabel + ')' +
             '</div>';
-          adTrack.appendChild(slide);
+          track.appendChild(slide);
 
           const dot = document.createElement("button");
           dot.type = "button";
           dot.className = "ad-dot" + (i === 0 ? " active" : "");
           dot.setAttribute("role", "tab");
-          dot.setAttribute("aria-label", "View advertisement " + (i + 1));
+          dot.setAttribute("aria-label", "View " + labelPrefix.toLowerCase() + " " + (i + 1));
           dot.setAttribute("aria-selected", i === 0 ? "true" : "false");
           dot.addEventListener("click", () => {
-            goToAd(i);
-            restartAdTimer();
+            goTo(i);
+            startTimer();
           });
-          adDotsContainer.appendChild(dot);
+          dotsContainer.appendChild(dot);
         }
 
-        updateAdDimensionLabels();
-        window.addEventListener("resize", updateAdDimensionLabels);
-
-        // Touch swipe support for mobile users
-        adViewport.addEventListener("touchstart", (e) => {
+        viewport.addEventListener("touchstart", (e) => {
           touchStartX = e.changedTouches[0].screenX;
-          clearInterval(adTimer);
+          clearInterval(timer);
         }, { passive: true });
 
-        adViewport.addEventListener("touchend", (e) => {
+        viewport.addEventListener("touchend", (e) => {
           touchEndX = e.changedTouches[0].screenX;
           const diff = touchStartX - touchEndX;
           if (Math.abs(diff) > 36) {
             if (diff > 0) {
-              goToAd((currentAdIndex + 1) % AD_COUNT);
+              goTo((currentIndex + 1) % count);
             } else {
-              goToAd((currentAdIndex - 1 + AD_COUNT) % AD_COUNT);
+              goTo((currentIndex - 1 + count) % count);
             }
           }
-          restartAdTimer();
+          startTimer();
         }, { passive: true });
 
-        startAdTimer();
+        updateDimensions();
+        window.addEventListener("resize", updateDimensions);
+        startTimer();
       }
 
-      function goToAd(index) {
-        currentAdIndex = index;
-        adTrack.style.transform = "translateX(-" + (currentAdIndex * 100) + "%)";
-        const dots = adDotsContainer.querySelectorAll(".ad-dot");
-        dots.forEach((dot, idx) => {
-          const isActive = idx === currentAdIndex;
-          dot.classList.toggle("active", isActive);
-          dot.setAttribute("aria-selected", isActive ? "true" : "false");
-        });
-      }
+      // Initialize Top Header Ads (80px tall)
+      createAdCarousel({
+        viewportId: "ad-viewport",
+        trackId: "ad-track",
+        dotsId: "ad-dots",
+        count: 10,
+        intervalMs: 4000,
+        fallbackWidth: 320,
+        fallbackHeight: 80,
+        standardLabel: "320 × 80 px",
+        retinaLabel: "640 × 160 px",
+        labelPrefix: "Placeholder Ad"
+      });
 
-      function startAdTimer() {
-        clearInterval(adTimer);
-        adTimer = setInterval(() => {
-          goToAd((currentAdIndex + 1) % AD_COUNT);
-        }, AD_INTERVAL_MS);
-      }
-
-      function restartAdTimer() {
-        startAdTimer();
-      }
-
-      initAdCarousel();
+      // Initialize Bottom Taller Ads (150px tall)
+      createAdCarousel({
+        viewportId: "ad-bottom-viewport",
+        trackId: "ad-bottom-track",
+        dotsId: "ad-bottom-dots",
+        count: 10,
+        intervalMs: 4500,
+        fallbackWidth: 320,
+        fallbackHeight: 150,
+        standardLabel: "320 × 150 px",
+        retinaLabel: "640 × 300 px",
+        labelPrefix: "Bottom Ad"
+      });
 
       // Guard if vocab_data.js is missing or not in the same folder
       if (typeof MASTER_CATEGORIES === "undefined" || typeof MASTER_WORDLIST === "undefined") {
@@ -1327,6 +1398,8 @@
       // State
       let activeCategoryFilter = "all";
       let hubSearchQuery = "";
+      let currentDisplayedCategories = MASTER_CATEGORIES.slice();
+      let currentSlideIndex = 0;
       let selectedQuiz = null;
       let deck = [];
       let currentIndex = 0;
@@ -1360,6 +1433,8 @@
       const categoriesSectionTitle = document.getElementById("categories-section-title");
       const hubFilterStrip = document.getElementById("hub-filter-strip");
       const categoriesCountBadge = document.getElementById("categories-count-badge");
+      const catPrevBtn = document.getElementById("cat-prev-btn");
+      const catNextBtn = document.getElementById("cat-next-btn");
       const hubCategoriesGrid = document.getElementById("hub-categories-grid");
 
       const startScreen = document.getElementById("start-screen");
@@ -1512,6 +1587,95 @@
       }
       applyTheme(savedTheme);
 
+      // =========================================================================
+      // CAROUSEL COUNTER & NAVIGATION (1 of 40, 2 of 40, ... + Arrow Buttons)
+      // =========================================================================
+      function updateCategoryCounterUI(index) {
+        const total = currentDisplayedCategories.length;
+        if (total === 0) {
+          categoriesCountBadge.textContent = "0 of 0";
+          if (catPrevBtn) catPrevBtn.disabled = true;
+          if (catNextBtn) catNextBtn.disabled = true;
+          return;
+        }
+        const safeIdx = Math.max(0, Math.min(index, total - 1));
+        currentSlideIndex = safeIdx;
+        categoriesCountBadge.textContent = (safeIdx + 1) + " of " + total;
+        if (catPrevBtn) catPrevBtn.disabled = safeIdx <= 0;
+        if (catNextBtn) catNextBtn.disabled = safeIdx >= total - 1;
+      }
+
+      function highlightActiveWordCloudPill() {
+        const currentCat = currentDisplayedCategories[currentSlideIndex];
+        const currentCatId = currentCat ? currentCat.id : "all";
+        hubFilterStrip.querySelectorAll(".cat-pill").forEach((pill) => {
+          const pid = pill.getAttribute("data-cat-pill-id");
+          if (pid === "all") {
+            pill.classList.toggle("active", activeCategoryFilter === "all" && !currentCat);
+          } else {
+            pill.classList.toggle("active", pid === currentCatId);
+          }
+        });
+      }
+
+      function scrollToCategorySlide(index, smooth) {
+        const total = currentDisplayedCategories.length;
+        if (total === 0) return;
+        const safeIdx = Math.max(0, Math.min(index, total - 1));
+        const slides = hubCategoriesGrid.querySelectorAll(".category-slide-card");
+        const target = slides[safeIdx];
+        if (!target) return;
+
+        currentSlideIndex = safeIdx;
+        updateCategoryCounterUI(safeIdx);
+        const cat = currentDisplayedCategories[safeIdx];
+        if (cat) activeCategoryFilter = cat.id;
+        highlightActiveWordCloudPill();
+
+        hubCategoriesGrid.scrollTo({
+          left: target.offsetLeft - hubCategoriesGrid.offsetLeft,
+          behavior: smooth === false ? "auto" : "smooth"
+        });
+      }
+
+      if (catPrevBtn) {
+        catPrevBtn.addEventListener("click", () => {
+          if (currentSlideIndex > 0) {
+            scrollToCategorySlide(currentSlideIndex - 1, true);
+          }
+        });
+      }
+
+      if (catNextBtn) {
+        catNextBtn.addEventListener("click", () => {
+          if (currentSlideIndex < currentDisplayedCategories.length - 1) {
+            scrollToCategorySlide(currentSlideIndex + 1, true);
+          }
+        });
+      }
+
+      let carouselScrollRaf = null;
+      hubCategoriesGrid.addEventListener("scroll", () => {
+        if (carouselScrollRaf) cancelAnimationFrame(carouselScrollRaf);
+        carouselScrollRaf = requestAnimationFrame(() => {
+          const slides = hubCategoriesGrid.querySelectorAll(".category-slide-card");
+          if (slides.length === 0) return;
+          const containerWidth = hubCategoriesGrid.clientWidth || 1;
+          const step = slides[0].offsetWidth + 12; // card width + gap
+          const idx = Math.round(hubCategoriesGrid.scrollLeft / (step > 0 ? step : containerWidth));
+          const safeIdx = Math.max(0, Math.min(idx, currentDisplayedCategories.length - 1));
+          if (safeIdx !== currentSlideIndex) {
+            currentSlideIndex = safeIdx;
+            updateCategoryCounterUI(safeIdx);
+            const cat = currentDisplayedCategories[safeIdx];
+            if (cat) {
+              activeCategoryFilter = cat.id;
+              highlightActiveWordCloudPill();
+            }
+          }
+        });
+      }, { passive: true });
+
       // Render Hub Filter Pills + Single-Category Horizontal Carousel
       function renderHub(options) {
         const opts = options || {};
@@ -1547,11 +1711,12 @@
         hubFilterStrip.innerHTML = "";
         const allPill = document.createElement("button");
         allPill.type = "button";
+        allPill.setAttribute("data-cat-pill-id", "all");
         allPill.className = "cat-pill" + (activeCategoryFilter === "all" ? " active" : "");
         allPill.textContent = "All (" + readyTotal + " ready)";
         allPill.addEventListener("click", () => {
           activeCategoryFilter = "all";
-          renderHub();
+          scrollToCategorySlide(0, true);
         });
         hubFilterStrip.appendChild(allPill);
 
@@ -1565,6 +1730,7 @@
 
           const pill = document.createElement("button");
           pill.type = "button";
+          pill.setAttribute("data-cat-pill-id", cat.id);
           pill.className =
             "cat-pill" +
             (activeCategoryFilter === cat.id ? " active" : "") +
@@ -1575,18 +1741,27 @@
           }
           pill.textContent = cat.icon + " " + cat.name + (readyCount > 0 ? " (" + readyCount + ")" : "");
           pill.addEventListener("click", () => {
-            activeCategoryFilter = activeCategoryFilter === cat.id ? "all" : cat.id;
-            renderHub();
+            // Keep ALL matching categories in the carousel and jump straight to this one
+            // so the user can swipe/scroll left & right to adjacent categories (e.g., 3 -> 4, 5, 6)
+            const targetIdx = currentDisplayedCategories.findIndex((c) => c.id === cat.id);
+            if (targetIdx !== -1) {
+              activeCategoryFilter = cat.id;
+              scrollToCategorySlide(targetIdx, true);
+            } else {
+              // If currently filtered out by search, clear search and jump to category
+              hubSearchInput.value = "";
+              hubSearchQuery = "";
+              activeCategoryFilter = cat.id;
+              renderHub({ jumpToCatId: cat.id });
+            }
           });
           hubFilterStrip.appendChild(pill);
         });
 
-        // 2. All 40 Categories Horizontal Carousel (one card per view)
-        const filteredCategories = MASTER_CATEGORIES.filter((cat) => {
-          const matchesFilter = activeCategoryFilter === "all" || cat.id === activeCategoryFilter;
-          if (!matchesFilter) return false;
+        // 2. Keep all categories matching the search query in the horizontal carousel
+        // (clicking a category pill scrolls to it instead of hiding the other 39)
+        currentDisplayedCategories = MASTER_CATEGORIES.filter((cat) => {
           if (!q) return true;
-
           const nameMatch = cat.name.toLowerCase().includes(q);
           const quizMatch = getQuizzesForCategory(cat.id).some((quiz) => quizMatchesSearch(quiz, cat));
           return nameMatch || quizMatch;
@@ -1595,11 +1770,11 @@
         if (categoriesSectionTitle) {
           categoriesSectionTitle.textContent = "All Categories (" + MASTER_CATEGORIES.length + ")";
         }
-        categoriesCountBadge.textContent = filteredCategories.length + " of " + MASTER_CATEGORIES.length;
-        hubCategoriesGrid.innerHTML = "";
-        hubCategoriesGrid.scrollLeft = 0;
 
-        if (filteredCategories.length === 0) {
+        hubCategoriesGrid.innerHTML = "";
+
+        if (currentDisplayedCategories.length === 0) {
+          updateCategoryCounterUI(0);
           hubCategoriesGrid.innerHTML =
             '<div class="app-card category-slide-card p-5 text-center text-sm" style="color: var(--text-secondary);">' +
             'No categories or quizzes match your search.' +
@@ -1607,7 +1782,7 @@
           return;
         }
 
-        filteredCategories.forEach((cat) => {
+        currentDisplayedCategories.forEach((cat) => {
           const allCatQuizzes = getQuizzesForCategory(cat.id);
           const readyQuizzes = allCatQuizzes.filter((item) => !item.isPlaceholder);
           const hasReadyQuiz = readyQuizzes.length > 0;
@@ -1618,7 +1793,7 @@
           const totalWords = readyQuizzes.reduce((sum, item) => sum + item.words.length, 0);
 
           const card = document.createElement("div");
-          card.className = "app-card category-slide-card p-4 flex flex-col gap-3";
+          card.className = "app-card category-slide-card p-3.5 flex flex-col gap-2";
           if (hasReadyQuiz) {
             card.style.borderColor = "var(--accent)";
           }
@@ -1626,7 +1801,7 @@
             card.setAttribute("data-search-hit", "true");
           }
 
-          let quizListHtml = '<div class="flex flex-col gap-1.5 mt-1">';
+          let quizListHtml = '<div class="flex flex-col gap-1">';
           displayedQuizzes.forEach((quiz) => {
             const quizIsMatch = q && quizMatchesSearch(quiz, cat);
             const matchAttr = quizIsMatch ? ' data-search-hit="true"' : "";
@@ -1651,30 +1826,29 @@
           quizListHtml += '</div>';
 
           const headerHtml =
-            '<button type="button" class="cat-header-btn" data-filter-cat="' + cat.id + '" title="Filter by ' + cat.name + '">' +
+            '<button type="button" class="cat-header-btn" data-filter-cat="' + cat.id + '" title="' + cat.name + '">' +
               '<div class="flex items-center justify-between gap-2 w-full">' +
-                '<span class="text-2xl leading-none" aria-hidden="true">' + cat.icon + '</span>' +
+                '<div class="flex items-center gap-2 min-w-0">' +
+                  '<span class="text-xl leading-none shrink-0" aria-hidden="true">' + cat.icon + '</span>' +
+                  '<span class="text-sm font-bold leading-snug truncate" style="color: var(--text-primary);">' + cat.name + '</span>' +
+                '</div>' +
                 (hasReadyQuiz
-                  ? '<span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent);" title="Active quiz available"></span>'
+                  ? '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--accent);" title="Active quiz available"></span>'
                   : '<span class="soon-badge">Soon</span>') +
               '</div>' +
-              '<div class="text-sm font-bold leading-snug" style="color: var(--text-primary);">' + cat.name + '</div>' +
             '</button>';
 
-          card.innerHTML =
-            headerHtml +
-            quizListHtml +
-            '<div class="text-[11px] font-semibold mt-auto" style="color: ' + (hasReadyQuiz ? 'var(--accent)' : 'var(--text-muted)') + ';">' +
-            (hasReadyQuiz
-              ? readyQuizzes.length + (readyQuizzes.length === 1 ? ' quiz • ' : ' quizzes • ') + totalWords + ' words'
-              : displayedQuizzes.length + (displayedQuizzes.length === 1 ? ' quiz planned • Coming soon' : ' quizzes planned • Coming soon')) +
-            '</div>';
+          const readyFooterHtml = hasReadyQuiz
+            ? '<div class="text-[11px] font-semibold pt-0.5" style="color: var(--accent);">' +
+                readyQuizzes.length + (readyQuizzes.length === 1 ? ' quiz • ' : ' quizzes • ') + totalWords + ' words' +
+              '</div>'
+            : '';
+
+          card.innerHTML = headerHtml + quizListHtml + readyFooterHtml;
 
           const headerBtn = card.querySelector("[data-filter-cat]");
           if (headerBtn) {
             headerBtn.addEventListener("click", () => {
-              activeCategoryFilter = activeCategoryFilter === cat.id ? "all" : cat.id;
-              renderHub();
               hubFilterStrip.scrollIntoView({ behavior: "smooth", block: "nearest" });
             });
           }
@@ -1695,6 +1869,15 @@
 
           hubCategoriesGrid.appendChild(card);
         });
+
+        // Position carousel at the requested category or current selection
+        let targetIdx = 0;
+        const desiredCatId = opts.jumpToCatId || (activeCategoryFilter !== "all" ? activeCategoryFilter : null);
+        if (desiredCatId) {
+          const foundIdx = currentDisplayedCategories.findIndex((c) => c.id === desiredCatId);
+          if (foundIdx !== -1) targetIdx = foundIdx;
+        }
+        scrollToCategorySlide(targetIdx, false);
 
         // Re-trigger searchPulse glow animation & auto-scroll
         if (triggerHighlight && q) {
