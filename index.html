@@ -1140,12 +1140,28 @@
       animation: classicFireFlicker 0.85s steps(4, end) infinite;
     }
     @keyframes slowGoldGlow {
-      0%, 100% { filter: drop-shadow(0 0 2px rgba(253, 224, 71, 0.75)); }
-      50% { filter: drop-shadow(0 0 8px rgba(217, 155, 16, 0.98)); }
+      0%, 100% {
+        filter: drop-shadow(0 0 5px rgba(253, 224, 71, 0.95)) drop-shadow(0 0 12px rgba(250, 204, 21, 0.65));
+        transform: scale(1);
+      }
+      50% {
+        filter: drop-shadow(0 0 12px rgba(255, 215, 0, 1)) drop-shadow(0 0 22px rgba(217, 155, 16, 0.9));
+        transform: scale(1.08);
+      }
+    }
+    @keyframes trophyGlowPulse {
+      0%, 100% {
+        filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.95)) drop-shadow(0 0 18px rgba(245, 158, 11, 0.75));
+        transform: scale(1) rotate(-3deg);
+      }
+      50% {
+        filter: drop-shadow(0 0 16px rgba(254, 240, 138, 1)) drop-shadow(0 0 28px rgba(217, 119, 6, 0.95));
+        transform: scale(1.14) rotate(3deg);
+      }
     }
     .star-animated {
       display: inline-block;
-      animation: slowGoldGlow 3.2s ease-in-out infinite;
+      animation: slowGoldGlow 2.4s ease-in-out infinite;
       transform-origin: center;
       margin-left: 4px;
     }
@@ -1155,7 +1171,20 @@
       line-height: 1;
       vertical-align: middle;
       margin-left: 4px;
-      animation: slowGoldGlow 3.2s ease-in-out infinite;
+      animation: slowGoldGlow 2.4s ease-in-out infinite;
+    }
+    .trophy-glow {
+      display: inline-block;
+      animation: trophyGlowPulse 1.8s ease-in-out infinite;
+      transform-origin: center;
+      margin-left: 5px;
+    }
+    .milestone-celebrate-anim {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      animation: classicFireFlicker 0.95s steps(4, end) infinite;
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.9));
     }
     .icon-action-btn {
       display: inline-flex;
@@ -1415,6 +1444,16 @@
               </div>
             </div>
           </div>
+          <div class="progress-slide">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-xl milestone-celebrate-anim" aria-hidden="true">🎉🏆🔥</span>
+              <div class="flex flex-col min-w-0">
+                <span id="hub-milestone-title" class="text-xs sm:text-sm font-extrabold truncate" style="color: var(--text-primary);">0 days · 0 quizzes · 0 words</span>
+                <span class="text-[11px] truncate" style="color: var(--text-muted);">Total days active, quizzes done &amp; words learnt</span>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 milestone-celebrate-anim" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);">Milestone</span>
+          </div>
         </div>
       </div>
 
@@ -1576,13 +1615,15 @@
 
       <!-- Incorrect Words Section -->
       <div class="app-card p-5 sm:p-6 flex flex-col gap-4">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <h3 class="text-lg font-bold text-red-500 flex items-center gap-2">
             <span>Incorrect Words</span>
             <span id="wrong-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background-color: var(--error-bg); color: var(--error-text); border: 1px solid var(--error-border);">0</span>
           </h3>
+          <span id="wrong-page-indicator" class="text-xs font-semibold tabular-nums" style="color: var(--text-secondary);">0</span>
         </div>
-        <div id="wrong-words-list" class="flex flex-col gap-2.5"></div>
+        <div id="wrong-words-carousel" class="wordlist-carousel"></div>
+        <div id="wrong-words-dots" class="wordlist-dots" role="tablist" aria-label="Incorrect words pages"></div>
       </div>
 
       <!-- Mid Advertisement Space (same dimensions as bottom ad space) -->
@@ -1649,6 +1690,7 @@
       const THEME_STORAGE_KEY = "korean_vocab_hub_theme";
       const PROGRESS_STORAGE_KEY = "vocab_hub_progress_v1";
       const STREAK_STORAGE_KEY = "vocab_hub_streak_v1";
+      const ACTIVE_DAYS_STORAGE_KEY = "vocab_hub_active_days_v1";
       const VALID_THEMES = ["dark", "light", "peach", "mint", "lavender", "sky", "rose", "butter", "sage", "coral", "sand", "mist"];
 
       // =========================================================================
@@ -2097,6 +2139,12 @@
         s.lastPlayedDate = todayStr;
         try {
           localStorage.setItem(STREAK_STORAGE_KEY, JSON.stringify(s));
+          const rawDays = localStorage.getItem(ACTIVE_DAYS_STORAGE_KEY);
+          const days = rawDays ? JSON.parse(rawDays) : [];
+          if (!days.includes(todayStr)) {
+            days.push(todayStr);
+            localStorage.setItem(ACTIVE_DAYS_STORAGE_KEY, JSON.stringify(days));
+          }
         } catch (err) {}
         return s;
       }
@@ -2119,18 +2167,42 @@
             ? "Last played: " + s.lastPlayedDate
             : "Last played: Never";
         }
+        const milestoneEl = document.getElementById("hub-milestone-title");
+        if (milestoneEl) {
+          let totalDays = 0;
+          try {
+            const rawDays = localStorage.getItem(ACTIVE_DAYS_STORAGE_KEY);
+            const days = rawDays ? JSON.parse(rawDays) : [];
+            totalDays = Array.isArray(days) ? days.length : 0;
+          } catch (e) {}
+          if (totalDays === 0 && s.lastPlayedDate) totalDays = 1;
+          const prog = loadProgress();
+          const readyIds = new Set(getReadyQuizzes().map((q) => q.id));
+          let doneQuizzes = 0;
+          let wordsLearnt = 0;
+          Object.keys(prog).forEach((qid) => {
+            if (readyIds.has(qid) && prog[qid] && prog[qid].completed) {
+              doneQuizzes += 1;
+              wordsLearnt += Number(prog[qid].bestScore || 0);
+            }
+          });
+          milestoneEl.textContent = totalDays + "d · " + doneQuizzes + " quizzes · " + wordsLearnt + " words";
+        }
       }
 
-      function getStarCount(pct) {
-        if (pct >= 75) return 3;
-        if (pct >= 51) return 2;
+      function getStarCountByWords(correctWords) {
+        const n = Number(correctWords) || 0;
+        if (n >= 75) return 3;
+        if (n >= 51) return 2;
         return 1;
       }
 
-      function renderStarsHtml(pct, cls) {
-        const count = getStarCount(pct);
+      function renderStarsHtml(correctWords, accuracyPct, cls) {
+        const count = getStarCountByWords(correctWords);
         const className = cls || "star-animated";
-        return '<span class="' + className + '">' + "⭐".repeat(count) + "</span>";
+        const pct = Number(accuracyPct) || 0;
+        const trophyHtml = pct >= 95 ? '<span class="trophy-glow" title="95%+ accuracy trophy!">🏆</span>' : "";
+        return '<span class="' + className + '">' + "⭐".repeat(count) + "</span>" + trophyHtml;
       }
 
       function getQuizProgress(quizId) {
@@ -2442,7 +2514,7 @@
                 '<button type="button" class="cat-quiz-btn' + (isDone ? ' completed' : '') + '"' + matchAttr + ' data-open-quiz="' + quiz.id + '">' +
                 '<span class="truncate">' + quiz.title + '</span>' +
                 (isDone
-                  ? '<span class="done-badge">✓ ' + (qp.bestScore || 0) + '/' + (qp.total || quiz.words.length) + renderStarsHtml(qp.bestAccuracy || 0, "star-cat") + '</span>'
+                  ? '<span class="done-badge">✓ ' + (qp.bestScore || 0) + '/' + (qp.total || quiz.words.length) + renderStarsHtml(qp.bestScore || 0, qp.bestAccuracy || 0, "star-cat") + '</span>'
                   : '<span class="text-[10px] font-semibold shrink-0" style="color: var(--accent);">' + quiz.words.length + ' words →</span>') +
                 '</button>';
             }
@@ -2611,7 +2683,7 @@
         startQuizMeta.textContent = quiz.words.length + " rapid tap-choice vocabulary cards";
 
         if (qp && qp.completed) {
-          startQuizBest.innerHTML = "✓ Best: " + qp.bestScore + "/" + qp.total + renderStarsHtml(qp.bestAccuracy || 0, "star-animated") + " · " + qp.lastPlayed;
+          startQuizBest.innerHTML = "✓ Best: " + qp.bestScore + "/" + qp.total + renderStarsHtml(qp.bestScore || 0, qp.bestAccuracy || 0, "star-animated") + " · " + qp.lastPlayed;
           startQuizBest.classList.remove("hidden");
         } else {
           startQuizBest.classList.add("hidden");
@@ -2967,7 +3039,7 @@
         resultsSubtitle.textContent = selectedQuiz.title + " · Answered " + answered + " of " + deck.length + " words";
         const earnedStar = answered > 0;
         const scorePct = deck.length > 0 ? Math.round((correctCount / deck.length) * 100) : 0;
-        resultsHeading.innerHTML = (timedOut ? "Time's Up!" : "Quiz Complete!") + (answered > 0 ? renderStarsHtml(scorePct, "star-animated") : "");
+        resultsHeading.innerHTML = (timedOut ? "Time's Up!" : "Quiz Complete!") + (answered > 0 ? renderStarsHtml(correctCount, accuracy, "star-animated") : "");
         setTimeout(() => {
           spawnConfettiRain(3600);
         }, 120);
@@ -2984,28 +3056,88 @@
             retryWrongBtn.classList.add("hidden");
           }
         }
-        wrongWordsList.innerHTML = "";
+        const wrongCarousel = document.getElementById("wrong-words-carousel");
+        const wrongDots = document.getElementById("wrong-words-dots");
+        const wrongIndicator = document.getElementById("wrong-page-indicator");
+        if (wrongCarousel) wrongCarousel.innerHTML = "";
+        if (wrongDots) wrongDots.innerHTML = "";
 
         if (wrongHistory.length === 0) {
-          wrongWordsList.innerHTML =
-            '<div class="rounded-2xl p-4 text-center font-semibold" style="background-color: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text);">🎉 Amazing! Zero incorrect words!</div>';
-        } else {
-          wrongHistory.forEach((item) => {
-            const row = document.createElement("div");
-            row.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl px-4 py-3";
-            row.style.backgroundColor = "var(--error-bg)";
-            row.style.border = "1px solid var(--error-border)";
-            row.innerHTML =
-              '<div class="flex flex-col">' +
-              '<span class="font-ko text-lg font-bold text-red-500">' + item.k + '</span>' +
-              '<span class="text-xs" style="color: var(--text-secondary);">' + item.r + '</span>' +
-              '</div>' +
-              '<div class="flex flex-col sm:text-right text-xs sm:text-sm">' +
-              '<span style="color: var(--text-muted);">You tapped: <strong class="text-red-500 line-through">' + item.tapped + '</strong></span>' +
-              '<span class="font-semibold" style="color: var(--success-border);">Correct: ' + item.e + '</span>' +
-              '</div>';
-            wrongWordsList.appendChild(row);
+          if (wrongIndicator) wrongIndicator.textContent = "0";
+          if (wrongCarousel) {
+            wrongCarousel.innerHTML =
+              '<div class="wordlist-page rounded-2xl p-4 text-center font-semibold" style="background-color: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text);">🎉 Amazing! Zero incorrect words!</div>';
+          }
+        } else if (wrongCarousel) {
+          const perSlide = 5;
+          const slides = [];
+          for (let i = 0; i < wrongHistory.length; i += perSlide) {
+            slides.push(wrongHistory.slice(i, i + perSlide));
+          }
+          slides.forEach((group, sIdx) => {
+            const pageEl = document.createElement("div");
+            pageEl.className = "wordlist-page flex flex-col gap-2.5";
+            group.forEach((item) => {
+              const row = document.createElement("div");
+              row.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl px-4 py-3";
+              row.style.backgroundColor = "var(--error-bg)";
+              row.style.border = "1.5px solid var(--error-border)";
+              row.innerHTML =
+                '<div class="flex flex-col">' +
+                '<span class="font-ko text-lg font-bold text-red-500">' + item.k + '</span>' +
+                '<span class="text-xs" style="color: var(--text-secondary);">' + item.r + '</span>' +
+                '</div>' +
+                '<div class="flex flex-col sm:text-right text-xs sm:text-sm">' +
+                '<span style="color: var(--text-muted);">You tapped: <strong class="text-red-500 line-through">' + item.tapped + '</strong></span>' +
+                '<span class="font-semibold" style="color: var(--success-border);">Correct: ' + item.e + '</span>' +
+                '</div>';
+              pageEl.appendChild(row);
+            });
+            const startN = sIdx * perSlide + 1;
+            const endN = Math.min(wrongHistory.length, (sIdx + 1) * perSlide);
+            const meta = document.createElement("div");
+            meta.className = "text-[11px] font-semibold text-right";
+            meta.style.color = "var(--text-muted)";
+            meta.textContent = "Incorrect " + startN + "–" + endN + " of " + wrongHistory.length + " (swipe left/right)";
+            pageEl.appendChild(meta);
+            wrongCarousel.appendChild(pageEl);
           });
+
+          function setWrongDot(idx) {
+            if (!wrongDots) return;
+            wrongDots.querySelectorAll(".wordlist-dot").forEach((d, i) => {
+              d.classList.toggle("active", i === idx);
+              d.setAttribute("aria-selected", i === idx ? "true" : "false");
+            });
+          }
+          if (wrongDots) {
+            slides.forEach((_, i) => {
+              const dot = document.createElement("button");
+              dot.type = "button";
+              dot.className = "wordlist-dot" + (i === 0 ? " active" : "");
+              dot.setAttribute("role", "tab");
+              dot.setAttribute("aria-label", "Incorrect words page " + (i + 1));
+              dot.setAttribute("aria-selected", i === 0 ? "true" : "false");
+              dot.addEventListener("click", () => {
+                wrongCarousel.scrollTo({ left: i * wrongCarousel.clientWidth, behavior: "smooth" });
+              });
+              wrongDots.appendChild(dot);
+            });
+          }
+          if (wrongIndicator) {
+            wrongIndicator.textContent = "1–" + Math.min(perSlide, wrongHistory.length) + " / " + wrongHistory.length;
+          }
+          wrongCarousel.scrollLeft = 0;
+          wrongCarousel.onscroll = () => {
+            const w = wrongCarousel.clientWidth || 1;
+            const cur = Math.max(0, Math.min(slides.length - 1, Math.round(wrongCarousel.scrollLeft / w)));
+            setWrongDot(cur);
+            if (wrongIndicator) {
+              const sNum = cur * perSlide + 1;
+              const eNum = Math.min(wrongHistory.length, (cur + 1) * perSlide);
+              wrongIndicator.textContent = sNum + "–" + eNum + " / " + wrongHistory.length;
+            }
+          };
         }
 
         wordlistTitle.textContent = "Complete Wordlist (All " + selectedQuiz.words.length + " Words)";
@@ -3070,7 +3202,7 @@
         let progressSlideIdx = 0;
         setInterval(() => {
           if (hubScreen.classList.contains("hidden")) return;
-          progressSlideIdx = (progressSlideIdx + 1) % 4;
+          progressSlideIdx = (progressSlideIdx + 1) % 5;
           progressCarousel.scrollTo({
             left: progressSlideIdx * progressCarousel.clientWidth,
             behavior: "smooth"
