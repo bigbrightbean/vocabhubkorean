@@ -744,36 +744,64 @@
     /* 4-Row Horizontally Scrollable Category Word Cloud */
         .subgroup-cluster {
       display: inline-flex;
+      flex-direction: column;
+      gap: 0.32rem;
+      padding: 6px 9px 7px 9px;
+      border-radius: 16px;
+      background-color: color-mix(in srgb, var(--bg-main) 80%, var(--border-subtle) 20%);
+      border: 1px solid color-mix(in srgb, var(--border-subtle) 78%, transparent);
+      flex-shrink: 0;
+      align-self: flex-start;
+    }
+
+    .subgroup-pills {
+      display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 0.38rem;
-      padding: 5px 8px 6px 8px;
-      border-radius: 14px;
-      background-color: color-mix(in srgb, var(--bg-main) 82%, var(--border-subtle) 18%);
-      border: 1px solid color-mix(in srgb, var(--border-subtle) 75%, transparent);
-      max-width: 100%;
+      gap: 0.35rem;
+      max-width: 280px;
+      align-content: flex-start;
+    }
+
+    .subgroup-cluster[data-subgroup="Overview"] .subgroup-pills {
+      max-width: 140px;
+    }
+
+    .subgroup-cluster[data-subgroup="Business & Finance"] .subgroup-pills {
+      max-width: 250px;
+    }
+
+    .subgroup-cluster[data-subgroup="Style & Wellness"] .subgroup-pills {
+      max-width: 270px;
+    }
+
+    .subgroup-cluster[data-subgroup="Language & Basics"] .subgroup-pills {
+      max-width: 310px;
     }
 
     .subgroup-label {
-      width: 100%;
       font-size: 0.6rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
       line-height: 1.1;
-      padding: 0 2px 1px 2px;
+      padding: 0 2px;
       user-select: none;
     }
 
     .cat-filter-strip {
       display: flex;
       flex-direction: row;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: flex-start;
-      gap: 0.45rem;
-      padding: 2px 0 0.35rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      gap: 0.5rem;
+      padding: 4px 2px 0.45rem 2px;
       border-radius: 16px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-subtle) transparent;
     }
 
     .cat-filter-strip::-webkit-scrollbar {
@@ -2558,9 +2586,9 @@
         }
 
       const SUBGROUP_RULES = [
-        { label: "Business & Finance", match: (id) => ["work-business", "personal-finance", "investing-markets", "marketing-advertising", "shopping-money"].includes(id) },
+        { label: "Business & Finance", match: (id) => ["work-business", "personal-finance", "investing-markets", "marketing-advertising"].includes(id) },
+        { label: "Style & Wellness", match: (id) => ["shopping-money", "clothes-fashion", "beauty-skincare", "body-appearance", "health-medical"].includes(id) },
         { label: "Daily Living & Home", match: (id) => ["daily-life", "home-furniture", "housing-rentals", "renovations-diy", "food-dining"].includes(id) },
-        { label: "Style & Wellness", match: (id) => ["clothes-fashion", "beauty-skincare", "body-appearance", "health-medical"].includes(id) },
         { label: "People & Mind", match: (id) => ["family-relationships", "emotions-feelings", "personality-traits", "religion-spirituality", "funerals-memorials"].includes(id) },
         { label: "Language & Basics", match: (id) => ["grammar-connectors", "adjectives-opposites", "numbers-counting", "time-calendar", "colors-shapes", "slang-idioms"].includes(id) },
         { label: "Travel, Places & Nature", match: (id) => ["travel-transit", "places-directions", "weather-seasons", "nature-animals", "culture-holidays"].includes(id) },
@@ -2580,10 +2608,14 @@
 
         const overviewCluster = document.createElement("div");
         overviewCluster.className = "subgroup-cluster";
+        overviewCluster.setAttribute("data-subgroup", "Overview");
         const overviewLbl = document.createElement("div");
         overviewLbl.className = "subgroup-label";
         overviewLbl.textContent = "Overview";
         overviewCluster.appendChild(overviewLbl);
+
+        const overviewPills = document.createElement("div");
+        overviewPills.className = "subgroup-pills";
 
         const allPill = document.createElement("button");
         allPill.type = "button";
@@ -2594,7 +2626,8 @@
           activeCategoryFilter = "all";
           scrollToCategorySlide(0, true);
         });
-        overviewCluster.appendChild(allPill);
+        overviewPills.appendChild(allPill);
+        overviewCluster.appendChild(overviewPills);
         hubFilterStrip.appendChild(overviewCluster);
 
         const groupedMap = new Map();
@@ -2608,10 +2641,14 @@
         groupedMap.forEach((catsInGroup, gLabel) => {
           const cluster = document.createElement("div");
           cluster.className = "subgroup-cluster";
+          cluster.setAttribute("data-subgroup", gLabel);
           const lbl = document.createElement("div");
           lbl.className = "subgroup-label";
           lbl.textContent = gLabel;
           cluster.appendChild(lbl);
+
+          const pillsWrap = document.createElement("div");
+          pillsWrap.className = "subgroup-pills";
 
           catsInGroup.forEach((cat) => {
             const allCatQuizzes = getQuizzesForCategory(cat.id);
@@ -2644,9 +2681,10 @@
                 renderHub({ jumpToCatId: cat.id });
               }
             });
-            cluster.appendChild(pill);
+            pillsWrap.appendChild(pill);
           });
 
+          cluster.appendChild(pillsWrap);
           hubFilterStrip.appendChild(cluster);
         });
 
@@ -3285,8 +3323,8 @@
               row.innerHTML =
                 '<span class="text-xs font-semibold text-red-500 line-through break-words leading-snug text-left">' + item.tapped + '</span>' +
                 '<div class="flex flex-col items-center text-center min-w-0">' +
-                '<span class="font-ko font-bold break-words leading-snug" style="color: #000000; font-size: calc(1rem + 5pt);">' + item.k + '</span>' +
-                '<span class="break-words leading-snug" style="color: var(--text-secondary); font-size: calc(10px + 5pt);">' + item.r + '</span>' +
+                '<span class="font-ko font-bold break-words leading-snug" style="color: #000000; font-size: calc(1rem + 3pt);">' + item.k + '</span>' +
+                '<span class="break-words leading-snug" style="color: var(--text-secondary); font-size: calc(10px + 3pt);">' + item.r + '</span>' +
                 '</div>' +
                 '<span class="text-xs font-semibold break-words leading-snug text-right" style="color: var(--success-border);">✓ ' + item.e + '</span>';
               stack.appendChild(row);
