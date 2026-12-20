@@ -278,6 +278,117 @@
       --shadow-card: 0 10px 28px rgba(92, 130, 168, 0.12);
     }
 
+
+    [data-theme="plum"] {
+      --bg-main: #F5ECF5;
+      --bg-card: #FCF7FC;
+      --bg-elevated: #EBD9EC;
+      --bg-pill: #DFC8E0;
+      --border-subtle: #D5BDD6;
+      --text-primary: #3D243E;
+      --text-secondary: #6B4A6C;
+      --text-muted: #937294;
+      --accent: #9C5A9E;
+      --accent-hover: #854887;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(156, 90, 158, 0.2);
+      --success-bg: rgba(52, 199, 123, 0.14);
+      --success-border: #22b573;
+      --success-text: #166534;
+      --error-bg: rgba(244, 107, 107, 0.13);
+      --error-border: #e55353;
+      --error-text: #991b1b;
+      --shadow-card: 0 10px 28px rgba(156, 90, 158, 0.12);
+    }
+
+    [data-theme="olive"] {
+      --bg-main: #F2F4EA;
+      --bg-card: #FAFBF6;
+      --bg-elevated: #E4E8D4;
+      --bg-pill: #D7DEC2;
+      --border-subtle: #CBD3B3;
+      --text-primary: #343B21;
+      --text-secondary: #5B663F;
+      --text-muted: #828E63;
+      --accent: #7D8F4D;
+      --accent-hover: #69793E;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(125, 143, 77, 0.2);
+      --success-bg: rgba(52, 199, 123, 0.14);
+      --success-border: #22b573;
+      --success-text: #166534;
+      --error-bg: rgba(244, 107, 107, 0.13);
+      --error-border: #e55353;
+      --error-text: #991b1b;
+      --shadow-card: 0 10px 28px rgba(125, 143, 77, 0.12);
+    }
+
+    [data-theme="terracotta"] {
+      --bg-main: #F9ECE7;
+      --bg-card: #FEF8F6;
+      --bg-elevated: #EED8D0;
+      --bg-pill: #E4C8BE;
+      --border-subtle: #D9B9AE;
+      --text-primary: #472820;
+      --text-secondary: #75493D;
+      --text-muted: #9E6E61;
+      --accent: #C46D56;
+      --accent-hover: #AD5B45;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(196, 109, 86, 0.2);
+      --success-bg: rgba(52, 199, 123, 0.14);
+      --success-border: #22b573;
+      --success-text: #166534;
+      --error-bg: rgba(244, 107, 107, 0.13);
+      --error-border: #e55353;
+      --error-text: #991b1b;
+      --shadow-card: 0 10px 28px rgba(196, 109, 86, 0.12);
+    }
+
+    [data-theme="slate"] {
+      --bg-main: #ECEFF3;
+      --bg-card: #F8FAFC;
+      --bg-elevated: #DCE2E9;
+      --bg-pill: #CDD5DF;
+      --border-subtle: #C0CAD6;
+      --text-primary: #24303F;
+      --text-secondary: #4A5B70;
+      --text-muted: #718399;
+      --accent: #5C738F;
+      --accent-hover: #4A5F78;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(92, 115, 143, 0.2);
+      --success-bg: rgba(52, 199, 123, 0.14);
+      --success-border: #22b573;
+      --success-text: #166534;
+      --error-bg: rgba(244, 107, 107, 0.13);
+      --error-border: #e55353;
+      --error-text: #991b1b;
+      --shadow-card: 0 10px 28px rgba(92, 115, 143, 0.12);
+    }
+
+    [data-theme="periwinkle"] {
+      --bg-main: #EEF0FC;
+      --bg-card: #F9FAFF;
+      --bg-elevated: #DDE2F7;
+      --bg-pill: #CDD3F2;
+      --border-subtle: #C0C7EB;
+      --text-primary: #262D52;
+      --text-secondary: #4C568A;
+      --text-muted: #737EB3;
+      --accent: #6E7FD4;
+      --accent-hover: #5A6BC2;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(110, 127, 212, 0.2);
+      --success-bg: rgba(52, 199, 123, 0.14);
+      --success-border: #22b573;
+      --success-text: #166534;
+      --error-bg: rgba(244, 107, 107, 0.13);
+      --error-border: #e55353;
+      --error-text: #991b1b;
+      --shadow-card: 0 10px 28px rgba(110, 127, 212, 0.12);
+    }
+
     /* =========================================================================
        2. BASE LAYOUT & COMPONENTS
     ========================================================================= */
@@ -631,14 +742,41 @@
     }
 
     /* 4-Row Horizontally Scrollable Category Word Cloud */
-    .cat-filter-strip {
-      display: grid;
+        .subgroup-cluster {
+      display: inline-grid;
       grid-template-rows: repeat(4, auto);
       grid-auto-flow: column;
       grid-auto-columns: max-content;
+      align-content: start;
+      gap: 0.45rem;
+      padding: 6px 8px;
+      border-radius: 14px;
+      background-color: color-mix(in srgb, var(--bg-main) 84%, var(--border-subtle) 16%);
+      border: 1px solid color-mix(in srgb, var(--border-subtle) 75%, transparent);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .subgroup-label {
+      grid-column: 1 / -1;
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      line-height: 1;
+      padding: 0 2px 1px 2px;
+      user-select: none;
+    }
+
+    .cat-filter-strip {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: stretch;
       overflow-x: auto;
       overflow-y: hidden;
-      gap: 0.45rem;
+      gap: 0.65rem;
       padding: 4px 2px 0.45rem 2px;
       border-radius: 16px;
       -webkit-overflow-scrolling: touch;
@@ -1345,6 +1483,21 @@
         <button type="button" class="theme-pill" data-set-theme="mist">
           <span class="theme-dot" style="background: #BFD1E5;"></span> Mist
         </button>
+        <button type="button" class="theme-pill" data-set-theme="plum">
+          <span class="theme-dot" style="background: #D5BDD6;"></span> Plum
+        </button>
+        <button type="button" class="theme-pill" data-set-theme="olive">
+          <span class="theme-dot" style="background: #CBD3B3;"></span> Olive
+        </button>
+        <button type="button" class="theme-pill" data-set-theme="terracotta">
+          <span class="theme-dot" style="background: #D9B9AE;"></span> Terracotta
+        </button>
+        <button type="button" class="theme-pill" data-set-theme="slate">
+          <span class="theme-dot" style="background: #C0CAD6;"></span> Slate
+        </button>
+        <button type="button" class="theme-pill" data-set-theme="periwinkle">
+          <span class="theme-dot" style="background: #C0C7EB;"></span> Periwinkle
+        </button>
       </nav>
 
       <!-- Active Quiz Top Bar (shown when inside a quiz) -->
@@ -1702,7 +1855,7 @@
       const PROGRESS_STORAGE_KEY = "vocab_hub_progress_v1";
       const STREAK_STORAGE_KEY = "vocab_hub_streak_v1";
       const ACTIVE_DAYS_STORAGE_KEY = "vocab_hub_active_days_v1";
-      const VALID_THEMES = ["dark", "light", "peach", "mint", "lavender", "sky", "rose", "butter", "sage", "coral", "sand", "mist"];
+      const VALID_THEMES = ["dark", "light", "peach", "mint", "lavender", "sky", "rose", "butter", "sage", "coral", "sand", "mist", "plum", "olive", "terracotta", "slate", "periwinkle"];
 
       // =========================================================================
       // REUSABLE ADVERTISEMENT CAROUSEL (Top 80px + Bottom 150px)
@@ -2412,8 +2565,32 @@
           return matchesTitleOrCat || matchesWord;
         }
 
-        // 1. 4-Row Horizontally Scrollable Category Word Cloud
+      const SUBGROUP_RULES = [
+        { label: "Overview", match: (id) => id === "all" },
+        { label: "Business & Money", match: (id) => /finance|bank|invest|market|business|econ|trade|tax|account|real_estate|career|work|office/i.test(id) },
+        { label: "Food & Dining", match: (id) => /food|drink|cook|dining|cafe|restaurant|fruit|veg|spice|snack|bake|tea|coffee/i.test(id) },
+        { label: "Travel & Places", match: (id) => /travel|hotel|airport|transit|city|map|place|direction|country|culture|tourism/i.test(id) },
+        { label: "Daily Life & Home", match: (id) => /home|house|family|cloth|fashion|shop|time|weather|routine|body|health|med/i.test(id) },
+        { label: "Mind, Tech & Media", match: (id) => /tech|media|news|edu|school|study|science|art|music|sport|game|emotion|social|law|gov/i.test(id) }
+      ];
+
+      function getSubgroupLabel(catId) {
+        for (let i = 1; i < SUBGROUP_RULES.length; i++) {
+          if (SUBGROUP_RULES[i].match(catId)) return SUBGROUP_RULES[i].label;
+        }
+        return "More Topics";
+      }
+
+        // 1. Subgroup-Grouped Horizontally Scrollable Category Word Cloud
         hubFilterStrip.innerHTML = "";
+
+        const overviewCluster = document.createElement("div");
+        overviewCluster.className = "subgroup-cluster";
+        const overviewLbl = document.createElement("div");
+        overviewLbl.className = "subgroup-label";
+        overviewLbl.textContent = "Overview";
+        overviewCluster.appendChild(overviewLbl);
+
         const allPill = document.createElement("button");
         allPill.type = "button";
         allPill.setAttribute("data-cat-pill-id", "all");
@@ -2423,44 +2600,60 @@
           activeCategoryFilter = "all";
           scrollToCategorySlide(0, true);
         });
-        hubFilterStrip.appendChild(allPill);
+        overviewCluster.appendChild(allPill);
+        hubFilterStrip.appendChild(overviewCluster);
+
+        const groupedMap = new Map();
+        MASTER_CATEGORIES.forEach((cat) => {
+          const gLabel = getSubgroupLabel(cat.id);
+          if (!groupedMap.has(gLabel)) groupedMap.set(gLabel, []);
+          groupedMap.get(gLabel).push(cat);
+        });
 
         let firstMatchingPill = null;
-        MASTER_CATEGORIES.forEach((cat) => {
-          const allCatQuizzes = getQuizzesForCategory(cat.id);
-          const readyCount = allCatQuizzes.filter((item) => !item.isPlaceholder).length;
-          const pillMatches = q
-            ? (cat.name.toLowerCase().includes(q) || allCatQuizzes.some((quiz) => quizMatchesSearch(quiz, cat)))
-            : false;
+        groupedMap.forEach((catsInGroup, gLabel) => {
+          const cluster = document.createElement("div");
+          cluster.className = "subgroup-cluster";
+          const lbl = document.createElement("div");
+          lbl.className = "subgroup-label";
+          lbl.textContent = gLabel;
+          cluster.appendChild(lbl);
 
-          const pill = document.createElement("button");
-          pill.type = "button";
-          pill.setAttribute("data-cat-pill-id", cat.id);
-          pill.className =
-            "cat-pill" +
-            (activeCategoryFilter === cat.id ? " active" : "") +
-            (q && !pillMatches ? " search-dim" : "");
-          if (q && pillMatches) {
-            pill.setAttribute("data-search-hit", "true");
-            if (!firstMatchingPill) firstMatchingPill = pill;
-          }
-          pill.textContent = cat.icon + " " + cat.name + (readyCount > 0 ? " (" + readyCount + ")" : "");
-          pill.addEventListener("click", () => {
-            // Keep ALL matching categories in the carousel and jump straight to this one
-            // so the user can swipe/scroll left & right to adjacent categories (e.g., 3 -> 4, 5, 6)
-            const targetIdx = currentDisplayedCategories.findIndex((c) => c.id === cat.id);
-            if (targetIdx !== -1) {
-              activeCategoryFilter = cat.id;
-              scrollToCategorySlide(targetIdx, true);
-            } else {
-              // If currently filtered out by search, clear search and jump to category
-              hubSearchInput.value = "";
-              hubSearchQuery = "";
-              activeCategoryFilter = cat.id;
-              renderHub({ jumpToCatId: cat.id });
+          catsInGroup.forEach((cat) => {
+            const allCatQuizzes = getQuizzesForCategory(cat.id);
+            const readyCount = allCatQuizzes.filter((item) => !item.isPlaceholder).length;
+            const pillMatches = q
+              ? (cat.name.toLowerCase().includes(q) || allCatQuizzes.some((quiz) => quizMatchesSearch(quiz, cat)))
+              : false;
+
+            const pill = document.createElement("button");
+            pill.type = "button";
+            pill.setAttribute("data-cat-pill-id", cat.id);
+            pill.className =
+              "cat-pill" +
+              (activeCategoryFilter === cat.id ? " active" : "") +
+              (q && !pillMatches ? " search-dim" : "");
+            if (q && pillMatches) {
+              pill.setAttribute("data-search-hit", "true");
+              if (!firstMatchingPill) firstMatchingPill = pill;
             }
+            pill.textContent = cat.icon + " " + cat.name + (readyCount > 0 ? " (" + readyCount + ")" : "");
+            pill.addEventListener("click", () => {
+              const targetIdx = currentDisplayedCategories.findIndex((c) => c.id === cat.id);
+              if (targetIdx !== -1) {
+                activeCategoryFilter = cat.id;
+                scrollToCategorySlide(targetIdx, true);
+              } else {
+                hubSearchInput.value = "";
+                hubSearchQuery = "";
+                activeCategoryFilter = cat.id;
+                renderHub({ jumpToCatId: cat.id });
+              }
+            });
+            cluster.appendChild(pill);
           });
-          hubFilterStrip.appendChild(pill);
+
+          hubFilterStrip.appendChild(cluster);
         });
 
         // 2. Keep all categories matching the search query in the horizontal carousel
