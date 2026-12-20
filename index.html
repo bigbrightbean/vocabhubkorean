@@ -1179,12 +1179,26 @@
       transform-origin: center;
       margin-left: 5px;
     }
+    @keyframes partyPopBounce {
+      0%, 100% {
+        transform: translateY(0) scale(1) rotate(-8deg);
+        filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.55));
+      }
+      35% {
+        transform: translateY(-5px) scale(1.22) rotate(10deg);
+        filter: drop-shadow(0 0 12px rgba(244, 114, 182, 0.9));
+      }
+      65% {
+        transform: translateY(-1px) scale(1.06) rotate(-4deg);
+        filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.8));
+      }
+    }
     .milestone-celebrate-anim {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      animation: classicFireFlicker 0.95s steps(4, end) infinite;
-      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.9));
+      justify-content: center;
+      animation: partyPopBounce 1.6s ease-in-out infinite;
+      transform-origin: center;
     }
     .icon-action-btn {
       display: inline-flex;
@@ -1446,13 +1460,12 @@
           </div>
           <div class="progress-slide">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-xl milestone-celebrate-anim" aria-hidden="true">🎉🏆🔥</span>
+              <span class="text-2xl milestone-celebrate-anim shrink-0" aria-hidden="true">🎉</span>
               <div class="flex flex-col min-w-0">
                 <span id="hub-milestone-title" class="text-xs sm:text-sm font-extrabold truncate" style="color: var(--text-primary);">0 days · 0 quizzes · 0 words</span>
-                <span class="text-[11px] truncate" style="color: var(--text-muted);">Total days active, quizzes done &amp; words learnt</span>
+                <span class="text-[11px] truncate" style="color: var(--text-muted);">Your all-time learning progress</span>
               </div>
             </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 milestone-celebrate-anim" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);">Milestone</span>
           </div>
         </div>
       </div>
@@ -3076,23 +3089,26 @@
           }
           slides.forEach((group, sIdx) => {
             const pageEl = document.createElement("div");
-            pageEl.className = "wordlist-page flex flex-col gap-2.5";
+            pageEl.className = "wordlist-page flex flex-col gap-2";
+            const grid = document.createElement("div");
+            grid.className = "grid grid-cols-3 gap-2";
             group.forEach((item) => {
-              const row = document.createElement("div");
-              row.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl px-4 py-3";
-              row.style.backgroundColor = "var(--error-bg)";
-              row.style.border = "1.5px solid var(--error-border)";
-              row.innerHTML =
-                '<div class="flex flex-col">' +
-                '<span class="font-ko text-lg font-bold text-red-500">' + item.k + '</span>' +
-                '<span class="text-xs" style="color: var(--text-secondary);">' + item.r + '</span>' +
+              const card = document.createElement("div");
+              card.className = "flex flex-col justify-between gap-1 rounded-xl p-2.5 min-w-0";
+              card.style.backgroundColor = "var(--error-bg)";
+              card.style.border = "1.5px solid var(--error-border)";
+              card.innerHTML =
+                '<div class="flex flex-col min-w-0">' +
+                '<span class="font-ko text-sm sm:text-base font-bold text-red-500 truncate">' + item.k + '</span>' +
+                '<span class="text-[10px] sm:text-[11px] truncate" style="color: var(--text-secondary);">' + item.r + '</span>' +
                 '</div>' +
-                '<div class="flex flex-col sm:text-right text-xs sm:text-sm">' +
-                '<span style="color: var(--text-muted);">You tapped: <strong class="text-red-500 line-through">' + item.tapped + '</strong></span>' +
-                '<span class="font-semibold" style="color: var(--success-border);">Correct: ' + item.e + '</span>' +
+                '<div class="flex flex-col text-[10px] sm:text-[11px] leading-tight pt-1 border-t" style="border-color: var(--error-border);">' +
+                '<span class="truncate" style="color: var(--text-muted);"><strong class="text-red-500 line-through">' + item.tapped + '</strong></span>' +
+                '<span class="font-semibold truncate" style="color: var(--success-border);">✓ ' + item.e + '</span>' +
                 '</div>';
-              pageEl.appendChild(row);
+              grid.appendChild(card);
             });
+            pageEl.appendChild(grid);
             const startN = sIdx * perSlide + 1;
             const endN = Math.min(wrongHistory.length, (sIdx + 1) * perSlide);
             const meta = document.createElement("div");
