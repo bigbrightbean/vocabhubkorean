@@ -211,6 +211,73 @@
       --shadow-card: 0 10px 28px rgba(98, 150, 91, 0.11);
     }
 
+
+    [data-theme="coral"] {
+      --bg-main: #FFEBE8;
+      --bg-card: #FFF6F5;
+      --bg-elevated: #FFDDD8;
+      --bg-pill: #FFCCC4;
+      --border-subtle: #F7C2BA;
+      --text-primary: #4A2420;
+      --text-secondary: #7D4A44;
+      --text-muted: #A6726C;
+      --accent: #F06D5E;
+      --accent-hover: #DE5747;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(240, 109, 94, 0.2);
+      --success-bg: rgba(52, 199, 123, 0.14);
+      --success-border: #22b573;
+      --success-text: #166534;
+      --error-bg: rgba(244, 107, 107, 0.14);
+      --error-border: #e55353;
+      --error-text: #991b1b;
+      --shadow-card: 0 10px 28px rgba(240, 109, 94, 0.12);
+    }
+
+    [data-theme="sand"] {
+      --bg-main: #F7F1E8;
+      --bg-card: #FDFBF7;
+      --bg-elevated: #EDE3D5;
+      --bg-pill: #E2D4C1;
+      --border-subtle: #DAC9B2;
+      --text-primary: #3D3124;
+      --text-secondary: #6B5845;
+      --text-muted: #94806B;
+      --accent: #B5875E;
+      --accent-hover: #9E734C;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(181, 135, 94, 0.2);
+      --success-bg: rgba(52, 199, 123, 0.14);
+      --success-border: #22b573;
+      --success-text: #166534;
+      --error-bg: rgba(244, 107, 107, 0.13);
+      --error-border: #e55353;
+      --error-text: #991b1b;
+      --shadow-card: 0 10px 28px rgba(181, 135, 94, 0.12);
+    }
+
+    [data-theme="mist"] {
+      --bg-main: #EEF3F8;
+      --bg-card: #F8FBFE;
+      --bg-elevated: #DFE8F2;
+      --bg-pill: #D0DDEA;
+      --border-subtle: #C6D5E6;
+      --text-primary: #1F2F40;
+      --text-secondary: #465C73;
+      --text-muted: #6F869E;
+      --accent: #5C82A8;
+      --accent-hover: #4A6E91;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(92, 130, 168, 0.2);
+      --success-bg: rgba(52, 199, 123, 0.14);
+      --success-border: #22b573;
+      --success-text: #166534;
+      --error-bg: rgba(244, 107, 107, 0.13);
+      --error-border: #e55353;
+      --error-text: #991b1b;
+      --shadow-card: 0 10px 28px rgba(92, 130, 168, 0.12);
+    }
+
     /* =========================================================================
        2. BASE LAYOUT & COMPONENTS
     ========================================================================= */
@@ -315,7 +382,7 @@
     }
 
     .ad-viewport-bottom {
-      height: 150px;
+      height: 180px;
     }
 
     .ad-track {
@@ -714,14 +781,14 @@
       gap: 8px;
       width: 100%;
       text-align: left;
-      padding: 6px 10px;
-      border-radius: 10px;
+      padding: 4px 10px;
+      border-radius: 9px;
       background-color: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      line-height: 1.2;
+      line-height: 1.15;
       cursor: pointer;
       transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
     }
@@ -978,6 +1045,15 @@
         </button>
         <button type="button" class="theme-pill" data-set-theme="sage">
           <span class="theme-dot" style="background: #BDD9B9;"></span> Sage
+        </button>
+        <button type="button" class="theme-pill" data-set-theme="coral">
+          <span class="theme-dot" style="background: #F7B5AD;"></span> Coral
+        </button>
+        <button type="button" class="theme-pill" data-set-theme="sand">
+          <span class="theme-dot" style="background: #E2D1BA;"></span> Sand
+        </button>
+        <button type="button" class="theme-pill" data-set-theme="mist">
+          <span class="theme-dot" style="background: #BFD1E5;"></span> Mist
         </button>
       </nav>
 
@@ -1249,7 +1325,7 @@
       const TOTAL_TIME_SECONDS = 600;
       const THEME_STORAGE_KEY = "korean_vocab_hub_theme";
       const PROGRESS_STORAGE_KEY = "vocab_hub_progress_v1";
-      const VALID_THEMES = ["dark", "light", "peach", "mint", "lavender", "sky", "rose", "butter", "sage"];
+      const VALID_THEMES = ["dark", "light", "peach", "mint", "lavender", "sky", "rose", "butter", "sage", "coral", "sand", "mist"];
 
       // =========================================================================
       // REUSABLE ADVERTISEMENT CAROUSEL (Top 80px + Bottom 150px)
@@ -1370,9 +1446,9 @@
         count: 10,
         intervalMs: 4500,
         fallbackWidth: 320,
-        fallbackHeight: 150,
-        standardLabel: "320 × 150 px",
-        retinaLabel: "640 × 300 px",
+        fallbackHeight: 180,
+        standardLabel: "320 × 180 px",
+        retinaLabel: "640 × 360 px",
         labelPrefix: "Bottom Ad"
       });
 
@@ -1793,7 +1869,7 @@
           const totalWords = readyQuizzes.reduce((sum, item) => sum + item.words.length, 0);
 
           const card = document.createElement("div");
-          card.className = "app-card category-slide-card p-3.5 flex flex-col gap-2";
+          card.className = "app-card category-slide-card p-2.5 flex flex-col gap-1.5";
           if (hasReadyQuiz) {
             card.style.borderColor = "var(--accent)";
           }
@@ -1801,7 +1877,7 @@
             card.setAttribute("data-search-hit", "true");
           }
 
-          let quizListHtml = '<div class="flex flex-col gap-1">';
+          let quizListHtml = '<div class="flex flex-col gap-0.5">';
           displayedQuizzes.forEach((quiz) => {
             const quizIsMatch = q && quizMatchesSearch(quiz, cat);
             const matchAttr = quizIsMatch ? ' data-search-hit="true"' : "";
@@ -1814,9 +1890,10 @@
             } else {
               const qp = progress[quiz.id];
               const isDone = qp && qp.completed;
+              const hasStar = isDone && (qp.bestAccuracy > 75);
               quizListHtml +=
                 '<button type="button" class="cat-quiz-btn' + (isDone ? ' completed' : '') + '"' + matchAttr + ' data-open-quiz="' + quiz.id + '">' +
-                '<span class="truncate">' + quiz.title + '</span>' +
+                '<span class="truncate">' + (hasStar ? '⭐ ' : '') + quiz.title + '</span>' +
                 (isDone
                   ? '<span class="done-badge">✓ ' + qp.bestAccuracy + '%</span>'
                   : '<span class="text-[10px] font-semibold shrink-0" style="color: var(--accent);">' + quiz.words.length + ' words →</span>') +
@@ -1969,9 +2046,11 @@
         remainingSeconds = TOTAL_TIME_SECONDS;
         updateTimerUI();
 
-        topBarTitle.textContent = quiz.title;
+        const hasStar = qp && qp.completed && qp.bestAccuracy > 75;
+        const displayTitle = (hasStar ? "⭐ " : "") + quiz.title;
+        topBarTitle.textContent = displayTitle;
         startQuizIcon.textContent = cat.icon;
-        startQuizTitle.textContent = quiz.title;
+        startQuizTitle.textContent = displayTitle;
         startQuizMeta.textContent = quiz.words.length + " rapid tap-choice vocabulary cards";
 
         if (qp && qp.completed) {
