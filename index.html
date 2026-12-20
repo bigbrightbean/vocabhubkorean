@@ -211,7 +211,6 @@
       --shadow-card: 0 10px 28px rgba(98, 150, 91, 0.11);
     }
 
-
     [data-theme="coral"] {
       --bg-main: #FFEBE8;
       --bg-card: #FFF6F5;
@@ -277,7 +276,6 @@
       --error-text: #991b1b;
       --shadow-card: 0 10px 28px rgba(92, 130, 168, 0.12);
     }
-
 
     [data-theme="plum"] {
       --bg-main: #F5ECF5;
@@ -741,54 +739,18 @@
       opacity: 0.42;
     }
 
-    /* Equal-height subgroup rectangles; max 4 stacked pills per column */
-    .subgroup-cluster {
+    /* 4-row horizontally scrollable pill cloud (no subgroup rectangles) */
+    .cat-filter-strip {
       --pill-row-h: 30px;
-      --pill-gap: 0.35rem;
-      display: inline-flex;
-      flex-direction: column;
-      gap: 0.32rem;
-      height: calc(1.15em + 0.32rem + (4 * var(--pill-row-h)) + (3 * var(--pill-gap)) + 15px);
-      padding: 6px 9px 7px 9px;
-      border-radius: 16px;
-      background-color: color-mix(in srgb, var(--bg-main) 80%, var(--border-subtle) 20%);
-      border: 1px solid color-mix(in srgb, var(--border-subtle) 78%, transparent);
-      flex-shrink: 0;
-      align-self: flex-start;
-    }
-
-    .subgroup-pills {
       display: grid;
       grid-template-rows: repeat(4, var(--pill-row-h));
       grid-auto-flow: column;
       grid-auto-columns: max-content;
-      gap: var(--pill-gap);
       align-items: center;
-      flex: 1 1 auto;
-    }
-
-    .subgroup-label {
-      font-size: 0.6rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      line-height: 1.15;
-      padding: 0 2px;
-      user-select: none;
-      flex-shrink: 0;
-    }
-
-    .cat-filter-strip {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: nowrap;
-      align-items: flex-start;
       overflow-x: auto;
       overflow-y: hidden;
-      gap: 0.5rem;
+      gap: 0.4rem;
       padding: 4px 2px 0.45rem 2px;
-      border-radius: 16px;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: thin;
       scrollbar-color: var(--border-subtle) transparent;
@@ -1125,14 +1087,11 @@
     .search-input::placeholder { color: var(--text-muted); }
     .search-input:focus { outline: none; border-color: var(--accent); }
 
-
     /* Animated star next to score */
     @keyframes starPulseSpin {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.18); }
     }
-
-
 
     /* Audio TTS buttons (Speaker = 1x, Ear = 2x) */
     .tts-controls {
@@ -1186,7 +1145,6 @@
       border: 1px solid var(--accent);
       white-space: nowrap;
     }
-
 
     .progress-carousel {
       display: flex;
@@ -1257,7 +1215,6 @@
       background-color: var(--accent-soft);
       color: var(--accent);
     }
-
 
     @keyframes classicFireFlicker {
       0% { transform: scale(1) rotate(-3deg); filter: drop-shadow(0 0 4px rgba(251, 146, 60, 0.7)); }
@@ -1729,7 +1686,6 @@
           <div id="word-rom" class="text-base sm:text-lg font-medium tracking-wide" style="color: var(--text-secondary);">
             gimchi
           </div>
-
         </div>
       </div>
 
@@ -2122,7 +2078,6 @@
       const wordlistSearch = document.getElementById("wordlist-search");
       const completeWordlistBody = document.getElementById("complete-wordlist-body");
 
-
       // =========================================================================
       // TEXT-TO-SPEECH (ko-KR) — Auto 3x on card, Speaker = 1x, Ear = 2x
       // =========================================================================
@@ -2281,7 +2236,6 @@
         saveProgress(progress);
         updateDailyStreak();
       }
-
 
       function loadStreak() {
         try {
@@ -2576,37 +2530,8 @@
           return matchesTitleOrCat || matchesWord;
         }
 
-      const SUBGROUP_RULES = [
-        { label: "Business & Finance", match: (id) => ["work-business", "personal-finance", "investing-markets", "marketing-advertising"].includes(id) },
-        { label: "Style & Wellness", match: (id) => ["shopping-money", "clothes-fashion", "beauty-skincare", "body-appearance", "health-medical"].includes(id) },
-        { label: "Daily Living & Home", match: (id) => ["daily-life", "home-furniture", "housing-rentals", "renovations-diy", "food-dining"].includes(id) },
-        { label: "People & Mind", match: (id) => ["family-relationships", "emotions-feelings", "personality-traits", "religion-spirituality", "funerals-memorials"].includes(id) },
-        { label: "Language & Basics", match: (id) => ["grammar-connectors", "adjectives-opposites", "numbers-counting", "time-calendar", "colors-shapes", "slang-idioms"].includes(id) },
-        { label: "Travel, Places & Nature", match: (id) => ["travel-transit", "places-directions", "weather-seasons", "nature-animals", "culture-holidays"].includes(id) },
-        { label: "Culture, Tech & Fun", match: (id) => ["movies-media", "entertainment-media", "music-arts", "pop-culture", "hobbies-sports", "tech-internet"].includes(id) },
-        { label: "Society, Law & Safety", match: (id) => ["school-education", "law-legal", "police-crime", "emergency-safety"].includes(id) }
-      ];
-
-      function getSubgroupLabel(catId) {
-        for (let i = 1; i < SUBGROUP_RULES.length; i++) {
-          if (SUBGROUP_RULES[i].match(catId)) return SUBGROUP_RULES[i].label;
-        }
-        return "More Topics";
-      }
-
-        // 1. Subgroup-Grouped Horizontally Scrollable Category Word Cloud
+        // 1. Flat 4-Row Horizontally Scrollable Category Word Cloud (no subgroups)
         hubFilterStrip.innerHTML = "";
-
-        const overviewCluster = document.createElement("div");
-        overviewCluster.className = "subgroup-cluster";
-        overviewCluster.setAttribute("data-subgroup", "Overview");
-        const overviewLbl = document.createElement("div");
-        overviewLbl.className = "subgroup-label";
-        overviewLbl.textContent = "Overview";
-        overviewCluster.appendChild(overviewLbl);
-
-        const overviewPills = document.createElement("div");
-        overviewPills.className = "subgroup-pills";
 
         const allPill = document.createElement("button");
         allPill.type = "button";
@@ -2617,66 +2542,41 @@
           activeCategoryFilter = "all";
           scrollToCategorySlide(0, true);
         });
-        overviewPills.appendChild(allPill);
-        overviewCluster.appendChild(overviewPills);
-        hubFilterStrip.appendChild(overviewCluster);
-
-        const groupedMap = new Map();
-        MASTER_CATEGORIES.forEach((cat) => {
-          const gLabel = getSubgroupLabel(cat.id);
-          if (!groupedMap.has(gLabel)) groupedMap.set(gLabel, []);
-          groupedMap.get(gLabel).push(cat);
-        });
+        hubFilterStrip.appendChild(allPill);
 
         let firstMatchingPill = null;
-        groupedMap.forEach((catsInGroup, gLabel) => {
-          const cluster = document.createElement("div");
-          cluster.className = "subgroup-cluster";
-          cluster.setAttribute("data-subgroup", gLabel);
-          const lbl = document.createElement("div");
-          lbl.className = "subgroup-label";
-          lbl.textContent = gLabel;
-          cluster.appendChild(lbl);
+        MASTER_CATEGORIES.forEach((cat) => {
+          const allCatQuizzes = getQuizzesForCategory(cat.id);
+          const readyCount = allCatQuizzes.filter((item) => !item.isPlaceholder).length;
+          const pillMatches = q
+            ? (cat.name.toLowerCase().includes(q) || allCatQuizzes.some((quiz) => quizMatchesSearch(quiz, cat)))
+            : false;
 
-          const pillsWrap = document.createElement("div");
-          pillsWrap.className = "subgroup-pills";
-
-          catsInGroup.forEach((cat) => {
-            const allCatQuizzes = getQuizzesForCategory(cat.id);
-            const readyCount = allCatQuizzes.filter((item) => !item.isPlaceholder).length;
-            const pillMatches = q
-              ? (cat.name.toLowerCase().includes(q) || allCatQuizzes.some((quiz) => quizMatchesSearch(quiz, cat)))
-              : false;
-
-            const pill = document.createElement("button");
-            pill.type = "button";
-            pill.setAttribute("data-cat-pill-id", cat.id);
-            pill.className =
-              "cat-pill" +
-              (activeCategoryFilter === cat.id ? " active" : "") +
-              (q && !pillMatches ? " search-dim" : "");
-            if (q && pillMatches) {
-              pill.setAttribute("data-search-hit", "true");
-              if (!firstMatchingPill) firstMatchingPill = pill;
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.setAttribute("data-cat-pill-id", cat.id);
+          pill.className =
+            "cat-pill" +
+            (activeCategoryFilter === cat.id ? " active" : "") +
+            (q && !pillMatches ? " search-dim" : "");
+          if (q && pillMatches) {
+            pill.setAttribute("data-search-hit", "true");
+            if (!firstMatchingPill) firstMatchingPill = pill;
+          }
+          pill.textContent = cat.icon + " " + cat.name + (readyCount > 0 ? " (" + readyCount + ")" : "");
+          pill.addEventListener("click", () => {
+            const targetIdx = currentDisplayedCategories.findIndex((c) => c.id === cat.id);
+            if (targetIdx !== -1) {
+              activeCategoryFilter = cat.id;
+              scrollToCategorySlide(targetIdx, true);
+            } else {
+              hubSearchInput.value = "";
+              hubSearchQuery = "";
+              activeCategoryFilter = cat.id;
+              renderHub({ jumpToCatId: cat.id });
             }
-            pill.textContent = cat.icon + " " + cat.name + (readyCount > 0 ? " (" + readyCount + ")" : "");
-            pill.addEventListener("click", () => {
-              const targetIdx = currentDisplayedCategories.findIndex((c) => c.id === cat.id);
-              if (targetIdx !== -1) {
-                activeCategoryFilter = cat.id;
-                scrollToCategorySlide(targetIdx, true);
-              } else {
-                hubSearchInput.value = "";
-                hubSearchQuery = "";
-                activeCategoryFilter = cat.id;
-                renderHub({ jumpToCatId: cat.id });
-              }
-            });
-            pillsWrap.appendChild(pill);
           });
-
-          cluster.appendChild(pillsWrap);
-          hubFilterStrip.appendChild(cluster);
+          hubFilterStrip.appendChild(pill);
         });
 
         // 2. Keep all categories matching the search query in the horizontal carousel
@@ -2854,7 +2754,6 @@
         renderHub({ triggerHighlight: false });
         hubSearchInput.focus();
       });
-
 
       if (hubFilterBtn) {
         hubFilterBtn.addEventListener("click", () => {
@@ -3423,7 +3322,6 @@
           handleAnswer("right");
         }
       });
-
 
       // Auto-move progress carousel every 5s (still manually scrollable)
       if (progressCarousel) {
