@@ -2,8 +2,18 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
+
+<!-- =====================================================================
+     VERSION SETTINGS: change only the word below to switch versions.
+     Options: "travel" | "basic" | "master"
+     (the categories and quizzes for each version live in vocab_data.js)
+     ===================================================================== -->
+<script>
+  const ACTIVE_VERSION = "travel";
+</script>
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vocab Tap</title>
+  <title>Vocab Tap - Travel Lite</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1488,8 +1498,9 @@
     <main id="hub-screen" class="flex flex-col gap-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div class="flex flex-col gap-1">
-          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight" style="color: var(--text-primary);">
-            Vocab Tap
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight flex items-center gap-2.5 flex-wrap" style="color: var(--text-primary);">
+            <span>Vocab Tap</span>
+            <span class="text-sm sm:text-base font-bold px-2.5 py-0.5 rounded-full" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent);">Travel Lite</span>
           </h1>
           <p id="hub-subtitle" class="text-sm sm:text-base" style="color: var(--text-secondary);">
             100 words. 10 mins. Tap fast!
@@ -1592,16 +1603,16 @@
       <!-- 4-Row Horizontally Scrollable Category Filter Cloud -->
       <nav id="hub-filter-strip" class="cat-filter-strip" aria-label="Category filter"></nav>
 
-      <!-- All 40 Categories (One visible at a time, horizontal scroll) -->
+      <!-- All Categories (One visible at a time, horizontal scroll) -->
       <div id="categories-section" class="flex flex-col gap-2 pt-1">
         <div class="flex items-center justify-between gap-2">
           <h2 id="categories-section-title" class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">
-            All Categories (40)
+            All Categories
           </h2>
           <div class="flex items-center gap-2">
             <button id="hub-filter-btn" type="button" class="filter-action-btn" title="Filter ready quizzes">Filter</button>
             <button id="cat-prev-btn" type="button" class="cat-nav-btn" aria-label="Previous category" title="Previous category">←</button>
-            <span id="categories-count-badge" class="text-xs font-semibold tabular-nums min-w-[54px] text-center" style="color: var(--text-secondary);">1 of 40</span>
+            <span id="categories-count-badge" class="text-xs font-semibold tabular-nums min-w-[54px] text-center" style="color: var(--text-secondary);">1 of 1</span>
             <button id="cat-next-btn" type="button" class="cat-nav-btn" aria-label="Next category" title="Next category">→</button>
           </div>
         </div>
@@ -1963,8 +1974,38 @@
         labelPrefix: "Mid Ad"
       });
 
+      // =========================================================================
+      // BUILD CATEGORIES + "SOON" QUIZ SLOTS FROM THE ACTIVE VERSION (top of file)
+      // =========================================================================
+      const ACTIVE_CATALOG = (typeof VERSION_CATALOGS !== "undefined") ? VERSION_CATALOGS[ACTIVE_VERSION] : null;
+      if (!ACTIVE_CATALOG) {
+        console.error("Unknown ACTIVE_VERSION: " + ACTIVE_VERSION + ". Check ACTIVE_VERSION at the top of index.html and VERSION_CATALOGS in vocab_data.js.");
+      }
+      const MASTER_CATEGORIES = ((ACTIVE_CATALOG && ACTIVE_CATALOG.categories) || []).map((c) => ({
+        id: c.id,
+        name: c.name,
+        icon: c.icon
+      }));
+
+      if (typeof MASTER_WORDLIST !== "undefined") {
+        const readyQuizzes = MASTER_WORDLIST.filter((q) => !q.isPlaceholder);
+        const rebuilt = [];
+        ((ACTIVE_CATALOG && ACTIVE_CATALOG.categories) || []).forEach((cat) => {
+          const readyHere = readyQuizzes.filter((q) => q.categoryId === cat.id);
+          const takenTitles = new Set(readyHere.map((q) => q.title.trim().toLowerCase()));
+          readyHere.forEach((q) => rebuilt.push(q));
+          cat.quizzes.forEach((title, i) => {
+            if (takenTitles.has(title.trim().toLowerCase())) return;
+            rebuilt.push({ id: "ph-" + cat.id + "-" + (i + 1), categoryId: cat.id, title: title, isPlaceholder: true, words: [] });
+          });
+        });
+        // Ready quizzes whose category is not in the active version stay in vocab_data.js but are hidden here
+        MASTER_WORDLIST.length = 0;
+        rebuilt.forEach((q) => MASTER_WORDLIST.push(q));
+      }
+
       // Guard if vocab_data.js is missing or not in the same folder
-      if (typeof MASTER_CATEGORIES === "undefined" || typeof MASTER_WORDLIST === "undefined") {
+      if (typeof MASTER_WORDLIST === "undefined" || typeof VERSION_CATALOGS === "undefined") {
         const categoriesGridEl = document.getElementById("hub-categories-grid");
         const filterStripEl = document.getElementById("hub-filter-strip");
         if (filterStripEl) {
@@ -2410,7 +2451,7 @@
       applyTheme(savedTheme);
 
       // =========================================================================
-      // CAROUSEL COUNTER & NAVIGATION (1 of 40, 2 of 40, ... + Arrow Buttons)
+      // CAROUSEL COUNTER & NAVIGATION (1 of N, 2 of N, ... + Arrow Buttons)
       // =========================================================================
       function updateCategoryCounterUI(index) {
         const total = currentDisplayedCategories.length;
@@ -2580,7 +2621,7 @@
         });
 
         // 2. Keep all categories matching the search query in the horizontal carousel
-        // (clicking a category pill scrolls to it instead of hiding the other 39)
+        // (clicking a category pill scrolls to it instead of hiding the others)
         currentDisplayedCategories = MASTER_CATEGORIES.filter((cat) => {
           if (filterReadyOnly && !getQuizzesForCategory(cat.id).some((item) => !item.isPlaceholder)) return false;
           if (!q) return true;
