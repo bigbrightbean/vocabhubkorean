@@ -509,8 +509,10 @@
     .play-all-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 11px;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
       border-radius: 9999px;
       border: 1px solid var(--accent);
       background-color: var(--accent-soft);
@@ -1549,8 +1551,10 @@
       border: 1.5px solid var(--accent);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
       padding: 10px 18px;
-      border-radius: 9999px;
+      border-radius: 18px;
       font-size: 0.82rem;
+      white-space: pre-line;
+      line-height: 1.45;
       font-weight: 600;
       z-index: 10000;
       opacity: 0;
@@ -1780,7 +1784,8 @@
          VIEW 2: QUIZ START SCREEN
     ======================================================================= -->
     <section id="start-screen" class="hidden flex-col items-center">
-      <div class="app-card w-full max-w-md p-7 sm:p-10 flex flex-col items-center text-center gap-5">
+      <div class="app-card w-full max-w-md p-7 sm:p-10 flex flex-col items-center text-center gap-5" style="position: relative; padding-top: 40px;">
+        <button type="button" class="rom-toggle-btn" data-rom-toggle title="Show or hide romanization" aria-label="Show or hide romanization"><span class="rom-r">R</span><span class="rom-word">Rom</span></button>
         <div id="start-quiz-icon" class="text-5xl">🍜</div>
         <div>
           <h2 id="start-quiz-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--text-primary);">
@@ -1917,14 +1922,15 @@
       </div>
 
       <!-- Incorrect Words Section -->
-      <div class="app-card p-5 sm:p-6 flex flex-col gap-4">
+      <div class="app-card p-5 sm:p-6 flex flex-col gap-4" style="position: relative; padding-top: 38px;">
+        <button type="button" class="rom-toggle-btn" data-rom-toggle title="Show or hide romanization" aria-label="Show or hide romanization"><span class="rom-r">R</span><span class="rom-word">Rom</span></button>
         <div class="flex items-center justify-between gap-2">
           <h3 class="text-lg font-bold text-red-500 flex items-center gap-2">
             <span>Incorrect Words</span>
             <span id="wrong-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background-color: var(--error-bg); color: var(--error-text); border: 1px solid var(--error-border);">0</span>
           </h3>
           <div class="flex items-center gap-2">
-            <button id="wrong-play-all-btn" type="button" class="play-all-btn" title="Play all words. Tap to stop. Tap again to go on. Double-tap to start from the top." aria-label="Play all incorrect words"></button>
+            <button id="wrong-play-all-btn" type="button" class="play-all-btn" title="Play all words" aria-label="Play all words"></button>
             <span id="wrong-page-indicator" class="text-xs font-semibold tabular-nums" style="color: var(--text-secondary);">0</span>
           </div>
         </div>
@@ -1942,14 +1948,15 @@
       </section>
 
       <!-- Searchable Complete Wordlist -->
-      <div class="app-card p-5 sm:p-6 flex flex-col gap-4">
+      <div class="app-card p-5 sm:p-6 flex flex-col gap-4" style="position: relative; padding-top: 38px;">
+        <button type="button" class="rom-toggle-btn" data-rom-toggle title="Show or hide romanization" aria-label="Show or hide romanization"><span class="rom-r">R</span><span class="rom-word">Rom</span></button>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center justify-between gap-2">
             <h3 id="wordlist-title" class="text-lg font-bold" style="color: var(--text-primary);">
               Complete Wordlist (All 100 Words)
             </h3>
             <div class="flex items-center gap-2">
-              <button id="wordlist-play-all-btn" type="button" class="play-all-btn" title="Play all words. Tap to stop. Tap again to go on. Double-tap to start from the top." aria-label="Play all words in the wordlist"></button>
+              <button id="wordlist-play-all-btn" type="button" class="play-all-btn" title="Play all words" aria-label="Play all words"></button>
               <span id="wordlist-page-indicator" class="text-xs font-semibold tabular-nums" style="color: var(--text-secondary);">1–10</span>
             </div>
           </div>
@@ -2497,8 +2504,8 @@
       // PLAY ALL (one by one from the top). Tap = play / stop.
       // Tap after stop = go on from the stopped word. Double-tap = start from the top.
       // =========================================================================
-      const PLAY_ICON = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
-      const STOP_ICON = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>';
+      const PLAY_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
+      const STOP_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>';
       const listPlayers = [];
       let currentWordlistItems = [];
 
@@ -2513,7 +2520,8 @@
         function drawButton() {
           if (!btn) return;
           btn.classList.toggle("playing", playing);
-          btn.innerHTML = playing ? STOP_ICON + "<span>Stop</span>" : PLAY_ICON + "<span>Play all</span>";
+          btn.innerHTML = playing ? STOP_ICON : PLAY_ICON;
+          btn.setAttribute("aria-label", playing ? "Stop playing words" : "Play all words");
         }
         function clearHighlight() {
           const box = document.getElementById(cfg.containerId);
@@ -2556,6 +2564,9 @@
           playing = true;
           token += 1;
           drawButton();
+          showToast(index === 0
+            ? "Playing all words\nTap once to stop\nDouble-tap to start from the top"
+            : "Playing from word " + (index + 1) + "\nTap once to stop\nDouble-tap to start from the top");
           playNext(token);
         }
         function stop(resetToTop) {
@@ -2582,7 +2593,10 @@
               return;
             }
             const wasPlaying = playing;
-            if (wasPlaying) stop(false);
+            if (wasPlaying) {
+              stop(false);
+              showToast("Stopped\nTap to carry on\nDouble-tap to start from the top");
+            }
             tapTimer = setTimeout(() => {
               tapTimer = null;
               if (!wasPlaying) start(index);
@@ -2837,9 +2851,10 @@
         toastBanner.textContent = message;
         toastBanner.classList.add("show");
         clearTimeout(toastTimer);
+        const lines = String(message).split("\n").length;
         toastTimer = setTimeout(() => {
           toastBanner.classList.remove("show");
-        }, 2600);
+        }, 2200 + lines * 700);
       }
 
       // Data Helpers
