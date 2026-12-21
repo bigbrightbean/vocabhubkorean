@@ -1287,6 +1287,35 @@
       margin-left: 4px;
       animation: slowGoldGlow 2.4s ease-in-out infinite;
     }
+    @keyframes iceGlowPulse {
+      0%, 100% {
+        transform: scale(1) rotate(-3deg);
+        filter: drop-shadow(0 0 4px rgba(125, 211, 252, 0.8)) drop-shadow(0 0 9px rgba(56, 189, 248, 0.55));
+      }
+      25% {
+        transform: scale(1.12, 1.16) rotate(3deg);
+        filter: drop-shadow(0 -2px 9px rgba(56, 189, 248, 0.95)) drop-shadow(0 0 14px rgba(59, 130, 246, 0.7));
+      }
+      50% {
+        transform: scale(0.97, 1.07) rotate(-2deg);
+        filter: drop-shadow(0 0 6px rgba(186, 230, 253, 0.95)) drop-shadow(0 0 12px rgba(14, 165, 233, 0.75));
+      }
+      75% {
+        transform: scale(1.13, 1.09) rotate(2.5deg);
+        filter: drop-shadow(0 -1px 10px rgba(96, 165, 250, 0.95)) drop-shadow(0 0 16px rgba(37, 99, 235, 0.7));
+      }
+    }
+    .ice-slot {
+      display: inline-block;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+    }
+    .ice-slot.glow {
+      animation: iceGlowPulse 0.85s steps(4, end) infinite;
+    }
+    .ice-slot.off {
+      opacity: 0.45;
+      filter: grayscale(70%);
+    }
     .trophy-glow {
       display: inline-block;
       animation: trophyGlowPulse 1.8s ease-in-out infinite;
@@ -1384,8 +1413,8 @@
 
     /* Long words/meanings wrap onto extra lines instead of being cut off */
     .wrap-any {
-      overflow-wrap: anywhere;
-      word-break: break-word;
+      overflow-wrap: break-word;
+      word-break: normal;
       white-space: normal;
     }
     .wordlist-table {
@@ -1395,8 +1424,8 @@
     }
     .wordlist-table td,
     .wordlist-table th {
-      overflow-wrap: anywhere;
-      word-break: break-word;
+      overflow-wrap: break-word;
+      word-break: normal;
       white-space: normal;
       vertical-align: top;
     }
@@ -1590,7 +1619,7 @@
           </div>
           <div class="progress-slide">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-lg" aria-hidden="true">🧊</span>
+              <span id="hub-ice-emoji" class="text-lg ice-slot glow" aria-hidden="true">🧊</span>
               <div class="flex flex-col min-w-0">
                 <span id="hub-freeze-text" class="text-xs sm:text-sm font-bold truncate" style="color: var(--text-primary);">1 Freeze Ready</span>
                 <span id="hub-freeze-sub" class="text-[11px] leading-snug" style="color: var(--text-muted);">Protects your streak if you miss a day</span>
@@ -1611,7 +1640,7 @@
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="text-2xl milestone-celebrate-anim shrink-0" aria-hidden="true">🎉</span>
               <div class="flex flex-col min-w-0">
-                <span id="hub-milestone-title" class="text-xs sm:text-sm font-extrabold leading-snug" style="color: var(--text-primary);">Total: 0d · 0 quizzes · 0 words mastered · 0 words learnt</span>
+                <span id="hub-milestone-title" class="text-xs sm:text-sm font-extrabold leading-snug" style="color: var(--text-primary);">Total 0d · 0 quizzes · 0 words learnt</span>
                 <span class="text-[11px] truncate" style="color: var(--text-muted);">Your all-time learning progress</span>
               </div>
             </div>
@@ -1671,7 +1700,7 @@
             Retry Incorrect
           </button>
         </div>
-        <button id="start-review-btn" type="button" class="btn-secondary hidden px-6 py-3 text-sm sm:text-base tracking-wide -mt-1">
+        <button id="start-review-btn" type="button" class="btn-secondary hidden px-6 py-3.5 text-base tracking-wide">
           Review Previous Quiz Results
         </button>
       </div>
@@ -1844,7 +1873,7 @@
   </div>
 
   <!-- External Data File: Categories & Wordlists. Change the ?v= value every time you upload a new vocab_data.js so phones load the new one -->
-  <script src="vocab_data.js?v=20261221a"></script>
+  <script src="vocab_data.js?v=20261221c"></script>
 
   <script>
     (function () {
@@ -2293,8 +2322,13 @@
         const prev = progress[quizId] || {};
         const nowIso = new Date().toISOString().slice(0, 10);
         const attempts = (prev.attempts || 0) + 1;
+        // Running total of every word answered in every attempt (right or wrong)
+        const prevAnswered = typeof prev.totalAnswered === "number"
+          ? prev.totalAnswered
+          : (Array.isArray(prev.seenWords) ? prev.seenWords.length : Number(prev.total || 0));
+        const totalAnswered = prevAnswered + (Array.isArray(d.answeredWords) ? d.answeredWords.length : Number(total || 0));
         const savedMissed = Array.isArray(missedWords)
-          ? missedWords.map((w) => ({ k: w.k, r: w.r, e: w.e }))
+          ? missedWords.map((w) => ({ k: w.k, r: w.r, e: w.e, tapped: w.tapped || "" }))
           : (Array.isArray(prev.missedWords) ? prev.missedWords : []);
 
         // Words ever answered correctly (mastered) and words ever answered (learnt)
@@ -2331,6 +2365,7 @@
           missedWords: savedMissed,
           masteredWords: Array.from(mastered),
           seenWords: Array.from(seen),
+          totalAnswered: totalAnswered,
           // Review button shows the latest FULL attempt, same as the score on the quiz button
           lastResult: (!d.isRetryRun && d.result) ? d.result : (prev.lastResult || d.result || null)
         };
@@ -2420,18 +2455,18 @@
           const prog = loadProgress();
           const readyIds = new Set(getReadyQuizzes().map((q) => q.id));
           let doneQuizzes = 0;
-          let wordsMastered = 0;
           let wordsLearnt = 0;
           Object.keys(prog).forEach((qid) => {
             const qp = prog[qid];
             if (readyIds.has(qid) && qp && qp.completed) {
               doneQuizzes += 1;
-              // Older saves have no word lists: fall back to their scores
-              wordsMastered += Array.isArray(qp.masteredWords) ? qp.masteredWords.length : Number(qp.bestScore || 0);
-              wordsLearnt += Array.isArray(qp.seenWords) ? qp.seenWords.length : Number(qp.total || 0);
+              // Every word answered in every attempt (older saves fall back to what they kept)
+              wordsLearnt += typeof qp.totalAnswered === "number"
+                ? qp.totalAnswered
+                : (Array.isArray(qp.seenWords) ? qp.seenWords.length : Number(qp.total || 0));
             }
           });
-          milestoneEl.textContent = "Total: " + totalDays + "d · " + doneQuizzes + (doneQuizzes === 1 ? " quiz · " : " quizzes · ") + wordsMastered + " words mastered · " + wordsLearnt + " words learnt";
+          milestoneEl.textContent = "Total " + totalDays + "d · " + doneQuizzes + (doneQuizzes === 1 ? " quiz · " : " quizzes · ") + wordsLearnt + " words learnt";
         }
       }
 
@@ -2956,6 +2991,53 @@
       }
 
       // Utilities
+      // Romanization wraps only between syllables (seung|gang|jang), never mid-syllable.
+      const ROM_VOWEL = /[aeiouwy]/;
+      const ROM_ONSET2 = ["kk", "tt", "pp", "ss", "jj", "ch"];
+      function romSyllableBreaks(word) {
+        const w = String(word || "");
+        if (w.length < 5 || !/^[a-z']+$/i.test(w)) return [w];
+        const parts = [];
+        let i = 0;
+        const n = w.length;
+        let start = 0;
+        while (i < n) {
+          // skip leading consonants (onset)
+          while (i < n && !ROM_VOWEL.test(w[i])) i++;
+          // vowel group
+          while (i < n && ROM_VOWEL.test(w[i])) i++;
+          // consonant cluster until next vowel
+          let j = i;
+          while (j < n && !ROM_VOWEL.test(w[j])) j++;
+          if (j >= n) break; // last syllable
+          const cluster = w.slice(i, j);
+          let codaLen;
+          if (cluster.length === 0) codaLen = 0;
+          else if (cluster.startsWith("ng")) codaLen = 2;
+          else if (cluster.length === 1) codaLen = 0;
+          else if (ROM_ONSET2.includes(cluster.slice(-2))) codaLen = cluster.length - 2;
+          else codaLen = cluster.length - 1;
+          const cut = i + codaLen;
+          if (cut > start && cut < n) {
+            parts.push(w.slice(start, cut));
+            start = cut;
+          }
+          i = cut;
+          if (cluster.length === 0) i = j; // vowel-to-vowel
+        }
+        parts.push(w.slice(start));
+        return parts.filter((p) => p.length > 0);
+      }
+      function escHtml(s) {
+        return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      }
+      function romWrapHtml(rom) {
+        return String(rom || "").split(/(\s+|-)/).map((tok) => {
+          if (!tok || /^\s+$/.test(tok) || tok === "-") return escHtml(tok);
+          return romSyllableBreaks(tok).map(escHtml).join("<wbr>");
+        }).join("");
+      }
+
       function shuffleArray(arr) {
         const copy = arr.slice();
         for (let i = copy.length - 1; i > 0; i--) {
@@ -3211,7 +3293,7 @@
               '<tr style="border-bottom: 1px solid var(--border-subtle);">' +
               '<td class="py-2 pr-1 font-mono-timer text-[11px]" style="color: var(--text-muted);">' + (idx + 1) + '</td>' +
               '<td class="py-2 px-1.5 font-ko font-bold text-sm sm:text-base leading-snug" style="color: var(--text-primary);">' + item.k + '</td>' +
-              '<td class="py-2 px-1.5 text-xs sm:text-sm leading-snug" style="color: var(--text-secondary);">' + item.r + '</td>' +
+              '<td class="py-2 px-1.5 text-xs sm:text-sm leading-snug" style="color: var(--text-secondary);">' + romWrapHtml(item.r) + '</td>' +
               '<td class="py-2 pl-1.5 text-xs sm:text-sm font-medium leading-snug" style="color: var(--text-primary);">' + item.e + '</td>' +
               '</tr>';
           });
@@ -3366,10 +3448,10 @@
               row.innerHTML =
                 (item.tapped
                   ? '<span class="text-xs font-semibold text-red-500 line-through wrap-any leading-snug text-left min-w-0">' + item.tapped + '</span>'
-                  : '<span class="text-xs leading-snug text-left min-w-0" style="color: var(--text-muted);">—</span>') +
+                  : '<span class="text-[10px] leading-snug text-left min-w-0" style="color: var(--text-muted);">(not saved)</span>') +
                 '<div class="flex flex-col items-center text-center min-w-0">' +
                 '<span class="font-ko font-bold wrap-any leading-snug w-full" style="color: #000000; font-size: calc(1rem + 3pt);">' + item.k + '</span>' +
-                '<span class="wrap-any leading-snug w-full" style="color: var(--text-secondary); font-size: calc(10px + 3pt);">' + item.r + '</span>' +
+                '<span class="wrap-any leading-snug w-full" style="color: var(--text-secondary); font-size: calc(10px + 3pt);">' + romWrapHtml(item.r) + '</span>' +
                 '</div>' +
                 '<span class="text-xs font-semibold wrap-any leading-snug text-right min-w-0" style="color: var(--success-border);">✓ ' + item.e + '</span>';
               stack.appendChild(row);
@@ -3462,7 +3544,7 @@
               timeUsed: null,
               isRetryRun: false,
               date: qp.lastPlayed,
-              wrong: (qp.missedWords || []).map((w) => ({ k: w.k, r: w.r, e: w.e, tapped: "" }))
+              wrong: (qp.missedWords || []).map((w) => ({ k: w.k, r: w.r, e: w.e, tapped: w.tapped || "" }))
             };
           }
           deck = [];
@@ -3534,6 +3616,11 @@
       } catch (e) {}
 
       function renderShieldBtn() {
+        const iceEl = document.getElementById("hub-ice-emoji");
+        if (iceEl) {
+          iceEl.classList.toggle("glow", shieldEnabled);
+          iceEl.classList.toggle("off", !shieldEnabled);
+        }
         if (!shieldToggleBtn) return;
         if (shieldEnabled) {
           shieldToggleBtn.textContent = "Shield ON";
