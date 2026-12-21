@@ -1382,6 +1382,25 @@
       background-color: var(--accent);
     }
 
+    /* Long words/meanings wrap onto extra lines instead of being cut off */
+    .wrap-any {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: normal;
+    }
+    .wordlist-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+    }
+    .wordlist-table td,
+    .wordlist-table th {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: normal;
+      vertical-align: top;
+    }
+
     /* Toast notification for placeholder quizzes */
     #toast-banner {
       position: fixed;
@@ -1592,7 +1611,7 @@
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="text-2xl milestone-celebrate-anim shrink-0" aria-hidden="true">🎉</span>
               <div class="flex flex-col min-w-0">
-                <span id="hub-milestone-title" class="text-xs sm:text-sm font-extrabold truncate" style="color: var(--text-primary);">0 days · 0 quizzes · 0 words</span>
+                <span id="hub-milestone-title" class="text-xs sm:text-sm font-extrabold leading-snug" style="color: var(--text-primary);">Total: 0d · 0 quizzes · 0 words mastered · 0 words learnt</span>
                 <span class="text-[11px] truncate" style="color: var(--text-muted);">Your all-time learning progress</span>
               </div>
             </div>
@@ -1652,6 +1671,9 @@
             Retry Incorrect
           </button>
         </div>
+        <button id="start-review-btn" type="button" class="btn-secondary hidden px-6 py-3 text-sm sm:text-base tracking-wide -mt-1">
+          Review Previous Quiz Results
+        </button>
       </div>
     </section>
 
@@ -2046,6 +2068,9 @@
       let isLocked = false;
       let currentCorrectSide = "left";
       let quizActive = false;
+      let isRetryRun = false;
+      let sessionCorrectWords = [];
+      let sessionAnsweredWords = [];
 
       // DOM References
       const htmlEl = document.documentElement;
@@ -2261,28 +2286,67 @@
         }
       }
 
-      function recordQuizCompletion(quizId, score, total, accuracy, missedWords) {
+      // details: { isRetryRun, correctWords:[k], answeredWords:[k], result:{...} }
+      function recordQuizCompletion(quizId, score, total, accuracy, missedWords, details) {
+        const d = details || {};
         const progress = loadProgress();
-        const prev = progress[quizId];
+        const prev = progress[quizId] || {};
         const nowIso = new Date().toISOString().slice(0, 10);
-        const bestScore = prev ? Math.max(prev.bestScore || 0, score) : score;
-        const bestAccuracy = prev ? Math.max(prev.bestAccuracy || 0, accuracy) : accuracy;
-        const attempts = prev ? (prev.attempts || 0) + 1 : 1;
+        const attempts = (prev.attempts || 0) + 1;
         const savedMissed = Array.isArray(missedWords)
           ? missedWords.map((w) => ({ k: w.k, r: w.r, e: w.e }))
-          : (prev && Array.isArray(prev.missedWords) ? prev.missedWords : []);
+          : (Array.isArray(prev.missedWords) ? prev.missedWords : []);
+
+        // Words ever answered correctly (mastered) and words ever answered (learnt)
+        const mastered = new Set(Array.isArray(prev.masteredWords) ? prev.masteredWords : []);
+        const seen = new Set(Array.isArray(prev.seenWords) ? prev.seenWords : []);
+        (d.correctWords || []).forEach((k) => { mastered.add(k); seen.add(k); });
+        (d.answeredWords || []).forEach((k) => seen.add(k));
+
+        // The score on the quiz list = latest FULL attempt (Start Quiz / Play Again).
+        // "Retry Incorrect" runs don't replace it.
+        let lastScore = prev.lastScore;
+        let lastTotal = prev.lastTotal;
+        let lastAccuracy = prev.lastAccuracy;
+        let bestScore = prev.bestFullScore || 0;
+        if (!d.isRetryRun || typeof lastScore !== "number") {
+          lastScore = score;
+          lastTotal = total;
+          lastAccuracy = accuracy;
+          if (!d.isRetryRun) bestScore = Math.max(bestScore, score);
+        }
 
         progress[quizId] = {
           completed: true,
-          bestScore: bestScore,
-          total: total,
-          bestAccuracy: bestAccuracy,
+          lastScore: lastScore,
+          lastTotal: lastTotal,
+          lastAccuracy: lastAccuracy,
+          bestFullScore: bestScore,
+          // kept for older code / compatibility
+          bestScore: Math.max(prev.bestScore || 0, score),
+          total: lastTotal,
+          bestAccuracy: Math.max(prev.bestAccuracy || 0, accuracy),
           attempts: attempts,
           lastPlayed: nowIso,
-          missedWords: savedMissed
+          missedWords: savedMissed,
+          masteredWords: Array.from(mastered),
+          seenWords: Array.from(seen),
+          // Review button shows the latest FULL attempt, same as the score on the quiz button
+          lastResult: (!d.isRetryRun && d.result) ? d.result : (prev.lastResult || d.result || null)
         };
         saveProgress(progress);
         updateDailyStreak();
+      }
+
+      // Latest score shown on quiz buttons (works with older saved data too)
+      function getLatestScore(qp) {
+        if (!qp) return null;
+        if (typeof qp.lastScore === "number") {
+          return { score: qp.lastScore, total: qp.lastTotal || 0, accuracy: qp.lastAccuracy || 0 };
+        }
+        const total = qp.total || 0;
+        const score = Math.min(qp.bestScore || 0, total || (qp.bestScore || 0));
+        return { score: score, total: total, accuracy: total > 0 ? Math.round((score / total) * 100) : 0 };
       }
 
       function loadStreak() {
@@ -2356,14 +2420,18 @@
           const prog = loadProgress();
           const readyIds = new Set(getReadyQuizzes().map((q) => q.id));
           let doneQuizzes = 0;
+          let wordsMastered = 0;
           let wordsLearnt = 0;
           Object.keys(prog).forEach((qid) => {
-            if (readyIds.has(qid) && prog[qid] && prog[qid].completed) {
+            const qp = prog[qid];
+            if (readyIds.has(qid) && qp && qp.completed) {
               doneQuizzes += 1;
-              wordsLearnt += Number(prog[qid].bestScore || 0);
+              // Older saves have no word lists: fall back to their scores
+              wordsMastered += Array.isArray(qp.masteredWords) ? qp.masteredWords.length : Number(qp.bestScore || 0);
+              wordsLearnt += Array.isArray(qp.seenWords) ? qp.seenWords.length : Number(qp.total || 0);
             }
           });
-          milestoneEl.textContent = totalDays + "d · " + doneQuizzes + " quizzes · " + wordsLearnt + " words";
+          milestoneEl.textContent = "Total: " + totalDays + "d · " + doneQuizzes + (doneQuizzes === 1 ? " quiz · " : " quizzes · ") + wordsMastered + " words mastered · " + wordsLearnt + " words learnt";
         }
       }
 
@@ -2684,12 +2752,12 @@
             } else {
               const qp = progress[quiz.id];
               const isDone = qp && qp.completed;
-              const hasStar = isDone && (qp.bestAccuracy > 75);
+              const latest = isDone ? getLatestScore(qp) : null;
               quizListHtml +=
                 '<button type="button" class="cat-quiz-btn' + (isDone ? ' completed' : '') + '"' + matchAttr + ' data-open-quiz="' + quiz.id + '">' +
                 '<span class="truncate">' + quiz.title + '</span>' +
                 (isDone
-                  ? '<span class="done-badge">✓ ' + (qp.bestScore || 0) + '/' + (qp.total || quiz.words.length) + renderStarsHtml(qp.bestScore || 0, qp.bestAccuracy || 0, "star-cat") + '</span>'
+                  ? '<span class="done-badge">✓ ' + latest.score + '/' + (latest.total || quiz.words.length) + renderStarsHtml(latest.score, latest.accuracy, "star-cat") + '</span>'
                   : '<span class="text-[10px] font-semibold shrink-0" style="color: var(--accent);">' + quiz.words.length + ' words →</span>') +
                 '</button>';
             }
@@ -2857,7 +2925,8 @@
         startQuizMeta.textContent = quiz.words.length + " rapid tap-choice vocabulary cards";
 
         if (qp && qp.completed) {
-          startQuizBest.innerHTML = "✓ Best: " + qp.bestScore + "/" + qp.total + renderStarsHtml(qp.bestScore || 0, qp.bestAccuracy || 0, "star-animated") + " · " + qp.lastPlayed;
+          const latest = getLatestScore(qp);
+          startQuizBest.innerHTML = "✓ Last: " + latest.score + "/" + latest.total + renderStarsHtml(latest.score, latest.accuracy, "star-animated") + " · " + qp.lastPlayed;
           startQuizBest.classList.remove("hidden");
         } else {
           startQuizBest.classList.add("hidden");
@@ -2872,6 +2941,10 @@
           } else {
             startRetryWrongBtn.classList.add("hidden");
           }
+        }
+        const startReviewBtn = document.getElementById("start-review-btn");
+        if (startReviewBtn) {
+          startReviewBtn.classList.toggle("hidden", !(qp && qp.completed));
         }
 
         quizTopBar.classList.remove("hidden");
@@ -2989,7 +3062,10 @@
       // Quiz Gameplay
       function startQuiz(customWords) {
         if (!selectedQuiz) return;
-        deck = shuffleArray(Array.isArray(customWords) && customWords.length > 0 ? customWords : selectedQuiz.words);
+        isRetryRun = Array.isArray(customWords) && customWords.length > 0;
+        deck = shuffleArray(isRetryRun ? customWords : selectedQuiz.words);
+        sessionCorrectWords = [];
+        sessionAnsweredWords = [];
         currentIndex = 0;
         correctCount = 0;
         wrongCount = 0;
@@ -3070,8 +3146,10 @@
         const otherBtn = side === "left" ? choiceRightBtn : choiceLeftBtn;
         const tappedText = (side === "left" ? choiceLeftText : choiceRightText).textContent;
 
+        sessionAnsweredWords.push(item.k);
         if (side === currentCorrectSide) {
           correctCount += 1;
+          sessionCorrectWords.push(item.k);
           liveCorrect.textContent = "✓ " + correctCount;
           tappedBtn.classList.add("choice-correct");
           spawnConfettiBurst(tappedBtn);
@@ -3123,7 +3201,7 @@
 
         pages.forEach((group, pIdx) => {
           const pageEl = document.createElement("div");
-          pageEl.className = "wordlist-page overflow-x-auto";
+          pageEl.className = "wordlist-page";
           const startNum = pIdx * pageSize + 1;
           const endNum = Math.min(filtered.length, (pIdx + 1) * pageSize);
 
@@ -3131,20 +3209,21 @@
           group.forEach(({ item, idx }) => {
             rowsHtml +=
               '<tr style="border-bottom: 1px solid var(--border-subtle);">' +
-              '<td class="py-2 pr-2 font-mono-timer text-xs" style="color: var(--text-muted);">' + (idx + 1) + '</td>' +
-              '<td class="py-2 px-2 font-ko font-bold text-base whitespace-nowrap" style="color: var(--text-primary);">' + item.k + '</td>' +
-              '<td class="py-2 px-2 whitespace-nowrap" style="color: var(--text-secondary);">' + item.r + '</td>' +
-              '<td class="py-2 pl-2 font-medium" style="color: var(--text-primary);">' + item.e + '</td>' +
+              '<td class="py-2 pr-1 font-mono-timer text-[11px]" style="color: var(--text-muted);">' + (idx + 1) + '</td>' +
+              '<td class="py-2 px-1.5 font-ko font-bold text-sm sm:text-base leading-snug" style="color: var(--text-primary);">' + item.k + '</td>' +
+              '<td class="py-2 px-1.5 text-xs sm:text-sm leading-snug" style="color: var(--text-secondary);">' + item.r + '</td>' +
+              '<td class="py-2 pl-1.5 text-xs sm:text-sm font-medium leading-snug" style="color: var(--text-primary);">' + item.e + '</td>' +
               '</tr>';
           });
 
           pageEl.innerHTML =
-            '<table class="w-full text-left border-collapse text-sm">' +
-            '<thead><tr class="text-xs uppercase tracking-wider" style="color: var(--text-secondary); border-bottom: 1px solid var(--border-subtle);">' +
-            '<th class="py-2 pr-2 font-semibold">#</th>' +
-            '<th class="py-2 px-2 font-semibold">Korean</th>' +
-            '<th class="py-2 px-2 font-semibold">Romanization</th>' +
-            '<th class="py-2 pl-2 font-semibold">Meaning</th>' +
+            '<table class="wordlist-table text-left text-sm">' +
+            '<colgroup><col style="width: 9%;"><col style="width: 29%;"><col style="width: 29%;"><col style="width: 33%;"></colgroup>' +
+            '<thead><tr class="text-[10px] sm:text-xs uppercase tracking-wide" style="color: var(--text-secondary); border-bottom: 1px solid var(--border-subtle);">' +
+            '<th class="py-2 pr-1 font-semibold">#</th>' +
+            '<th class="py-2 px-1.5 font-semibold">Korean</th>' +
+            '<th class="py-2 px-1.5 font-semibold">Rom.</th>' +
+            '<th class="py-2 pl-1.5 font-semibold">Meaning</th>' +
             '</tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
             '<div class="text-[11px] font-semibold pt-2 text-right" style="color: var(--text-muted);">Words ' + startNum + '–' + endNum + ' of ' + filtered.length + ' (swipe left/right)</div>';
           wordlistCarousel.appendChild(pageEl);
@@ -3196,30 +3275,56 @@
         clearInterval(timerInterval);
         topTimerBadge.classList.remove("timer-urgent");
 
-        hideAllViews();
-        resultsScreen.classList.remove("hidden");
-        resultsScreen.classList.add("flex");
-
         const answered = correctCount + wrongCount;
         const accuracy = answered > 0 ? Math.round((correctCount / answered) * 100) : 0;
         const timeUsed = TOTAL_TIME_SECONDS - remainingSeconds;
 
+        const result = {
+          timedOut: Boolean(timedOut),
+          correct: correctCount,
+          answered: answered,
+          deckSize: deck.length,
+          accuracy: accuracy,
+          timeUsed: timeUsed,
+          isRetryRun: isRetryRun,
+          date: new Date().toISOString().slice(0, 10),
+          wrong: wrongHistory.map((w) => ({ k: w.k, r: w.r, e: w.e, tapped: w.tapped }))
+        };
+
         // Save completion in localStorage
         if (answered > 0 && selectedQuiz) {
-          recordQuizCompletion(selectedQuiz.id, correctCount, answered, accuracy, wrongHistory);
+          recordQuizCompletion(selectedQuiz.id, correctCount, answered, accuracy, wrongHistory, {
+            isRetryRun: isRetryRun,
+            correctWords: sessionCorrectWords.slice(),
+            answeredWords: sessionAnsweredWords.slice(),
+            result: result
+          });
         }
 
-        resultsHeading.textContent = timedOut ? "Time's Up!" : "Quiz Complete!";
-        resultsSubtitle.textContent = selectedQuiz.title + " · Answered " + answered + " of " + deck.length + " words";
-        const earnedStar = answered > 0;
-        const scorePct = deck.length > 0 ? Math.round((correctCount / deck.length) * 100) : 0;
-        resultsHeading.innerHTML = (timedOut ? "Time's Up!" : "Quiz Complete!") + (answered > 0 ? renderStarsHtml(correctCount, accuracy, "star-animated") : "");
-        setTimeout(() => {
-          spawnConfettiRain(3600);
-        }, 120);
-        statScore.textContent = correctCount + " / " + answered;
+        renderResults(result, false);
+      }
+
+      // Show the results page for a finished quiz, or for a saved one (isReview = true)
+      function renderResults(result, isReview) {
+        hideAllViews();
+        resultsScreen.classList.remove("hidden");
+        resultsScreen.classList.add("flex");
+
+        const answered = result.answered || 0;
+        const accuracy = result.accuracy || 0;
+        const headingText = isReview ? "Previous Results" : (result.timedOut ? "Time's Up!" : "Quiz Complete!");
+        resultsSubtitle.textContent = selectedQuiz.title + " · Answered " + answered + " of " + (result.deckSize || answered) + " words" +
+          (result.isRetryRun ? " (retry incorrect)" : "") + (isReview && result.date ? " · " + result.date : "");
+        resultsHeading.innerHTML = headingText + (answered > 0 ? renderStarsHtml(result.correct || 0, accuracy, "star-animated") : "");
+        if (!isReview) {
+          setTimeout(() => {
+            spawnConfettiRain(3600);
+          }, 120);
+        }
+        statScore.textContent = (result.correct || 0) + " / " + answered;
         statAccuracy.textContent = accuracy + "%";
-        statTime.textContent = formatTime(timeUsed);
+        statTime.textContent = typeof result.timeUsed === "number" ? formatTime(result.timeUsed) : "--:--";
+        wrongHistory = (result.wrong || []).map((w) => ({ k: w.k, r: w.r, e: w.e, tapped: w.tapped || "" }));
 
         wrongCountBadge.textContent = wrongHistory.length;
         if (retryWrongBtn) {
@@ -3255,16 +3360,18 @@
             stack.className = "flex flex-col gap-1.5";
             group.forEach((item) => {
               const row = document.createElement("div");
-              row.className = "grid grid-cols-3 items-center gap-2 rounded-xl px-3 py-2 min-w-0";
+              row.className = "grid grid-cols-3 items-start gap-2 rounded-xl px-3 py-2 min-w-0";
               row.style.backgroundColor = "var(--error-bg)";
               row.style.border = "1.5px solid var(--error-border)";
               row.innerHTML =
-                '<span class="text-xs font-semibold text-red-500 line-through break-words leading-snug text-left">' + item.tapped + '</span>' +
+                (item.tapped
+                  ? '<span class="text-xs font-semibold text-red-500 line-through wrap-any leading-snug text-left min-w-0">' + item.tapped + '</span>'
+                  : '<span class="text-xs leading-snug text-left min-w-0" style="color: var(--text-muted);">—</span>') +
                 '<div class="flex flex-col items-center text-center min-w-0">' +
-                '<span class="font-ko font-bold break-words leading-snug" style="color: #000000; font-size: calc(1rem + 3pt);">' + item.k + '</span>' +
-                '<span class="break-words leading-snug" style="color: var(--text-secondary); font-size: calc(10px + 3pt);">' + item.r + '</span>' +
+                '<span class="font-ko font-bold wrap-any leading-snug w-full" style="color: #000000; font-size: calc(1rem + 3pt);">' + item.k + '</span>' +
+                '<span class="wrap-any leading-snug w-full" style="color: var(--text-secondary); font-size: calc(10px + 3pt);">' + item.r + '</span>' +
                 '</div>' +
-                '<span class="text-xs font-semibold break-words leading-snug text-right" style="color: var(--success-border);">✓ ' + item.e + '</span>';
+                '<span class="text-xs font-semibold wrap-any leading-snug text-right min-w-0" style="color: var(--success-border);">✓ ' + item.e + '</span>';
               stack.appendChild(row);
             });
             pageEl.appendChild(stack);
@@ -3336,10 +3443,36 @@
           }
         });
       }
+      const startReviewBtnEl = document.getElementById("start-review-btn");
+      if (startReviewBtnEl) {
+        startReviewBtnEl.addEventListener("click", () => {
+          if (!selectedQuiz) return;
+          const qp = getQuizProgress(selectedQuiz.id);
+          if (!qp || !qp.completed) return;
+          let result = qp.lastResult;
+          if (!result) {
+            // Older saves: rebuild what we can (no time or tapped answers were stored)
+            const latest = getLatestScore(qp);
+            result = {
+              timedOut: false,
+              correct: latest.score,
+              answered: latest.total,
+              deckSize: latest.total,
+              accuracy: latest.accuracy,
+              timeUsed: null,
+              isRetryRun: false,
+              date: qp.lastPlayed,
+              wrong: (qp.missedWords || []).map((w) => ({ k: w.k, r: w.r, e: w.e, tapped: "" }))
+            };
+          }
+          deck = [];
+          renderResults(result, true);
+        });
+      }
       playAgainBtn.addEventListener("click", () => startQuiz());
       if (retryWrongBtn) {
         retryWrongBtn.addEventListener("click", () => {
-          const missedWords = wrongHistory.map((item) => ({ k: item.k, r: item.r, e: item.e }));
+          const missedWords = wrongHistory.map((item) => ({ k: item.k, r: String(item.r || "").toLowerCase(), e: String(item.e || "").toLowerCase() }));
           if (missedWords.length > 0) startQuiz(missedWords);
         });
       }
