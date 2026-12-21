@@ -14,6 +14,8 @@
      ===================================================================== -->
 <script>
   const ACTIVE_LANGUAGE = "korean";
+  // Change ADS_VERSION (any new text) after replacing ad pictures, so phones load the new ones
+  const ADS_VERSION = "1";
   const VOCAB_DATA_VERSION = "20261221h";
   const ACTIVE_VERSION = "travel";
 
@@ -588,92 +590,7 @@
       transform: scale(0.96);
     }
 
-    /* =========================================================================
-       ADVERTISEMENT CAROUSELS (Top: 80px tall | Bottom: 150px tall)
-    ========================================================================= */
-    .ad-carousel-wrap {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .ad-viewport {
-      width: 100%;
-      height: 80px;
-      border-radius: 16px;
-      overflow: hidden;
-      background-color: var(--bg-card);
-      border: 1.5px dashed var(--border-subtle);
-      position: relative;
-      touch-action: pan-y;
-    }
-
-    .ad-viewport-bottom {
-      height: 180px;
-    }
-
-    .ad-track {
-      display: flex;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
-    }
-
-    .ad-slide {
-      flex: 0 0 100%;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 8px 14px;
-      user-select: none;
-    }
-
-    .ad-badge {
-      position: absolute;
-      top: 6px;
-      right: 8px;
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 1px 6px;
-      border-radius: 9999px;
-      background-color: var(--bg-elevated);
-      color: var(--text-muted);
-      border: 1px solid var(--border-subtle);
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    .ad-dots {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .ad-dot {
-      width: 7px;
-      height: 7px;
-      padding: 0;
-      border-radius: 9999px;
-      border: none;
-      background-color: var(--border-subtle);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .ad-dot.active {
-      width: 18px;
-      background-color: var(--accent);
-    }
+    /* Ad slider styles now live in ads/ads.js */
 
     /* Single-line horizontally scrollable 9-theme switcher */
     .theme-strip {
@@ -1997,6 +1914,10 @@
 
   <!-- External Data File: Categories & Wordlists. The ?v= value comes from VOCAB_DATA_VERSION at the top of this file -->
   <script>document.write('<script src="vocab_data.js?v=' + encodeURIComponent(VOCAB_DATA_VERSION) + '"><\/script>');</script>
+  <!-- Visitor tracker (settings at the top of tracker.js) -->
+  <script src="tracker.js"></script>
+  <!-- Ads: sliders, links and pictures (settings at the top of ads/ads.js) -->
+  <script>document.write('<script src="ads/ads.js?v=' + encodeURIComponent(ADS_VERSION) + '"><\/script>');</script>
 
   <script>
     (function () {
@@ -2009,144 +1930,7 @@
       const ACTIVE_DAYS_STORAGE_KEY = "vocab_hub_active_days_v1" + LANG.storageSuffix;
       const VALID_THEMES = ["dark", "light", "peach", "mint", "lavender", "sky", "rose", "butter", "sage", "coral", "sand", "mist", "plum", "olive", "terracotta", "slate", "periwinkle"];
 
-      // =========================================================================
-      // REUSABLE ADVERTISEMENT CAROUSEL (Top 80px + Bottom 150px)
-      // =========================================================================
-      function createAdCarousel(config) {
-        const count = config.count || 10;
-        const intervalMs = config.intervalMs || 4000;
-        const viewport = document.getElementById(config.viewportId);
-        const track = document.getElementById(config.trackId);
-        const dotsContainer = document.getElementById(config.dotsId);
-        const stdLabel = config.standardLabel;
-        const retinaLabel = config.retinaLabel;
-        const labelPrefix = config.labelPrefix || "Placeholder Ad";
-
-        if (!viewport || !track || !dotsContainer) return;
-
-        let currentIndex = 0;
-        let timer = null;
-        let touchStartX = 0;
-        let touchEndX = 0;
-
-        function updateDimensions() {
-          const rect = viewport.getBoundingClientRect();
-          const w = Math.round(rect.width) || config.fallbackWidth;
-          const h = Math.round(rect.height) || config.fallbackHeight;
-          track.querySelectorAll(".ad-dim-label").forEach((el) => {
-            el.textContent = "Ad space: " + w + " × " + h + " px  |  Standard: " + stdLabel + " (@2x: " + retinaLabel + ")";
-          });
-        }
-
-        function goTo(index) {
-          currentIndex = index;
-          track.style.transform = "translateX(-" + (currentIndex * 100) + "%)";
-          dotsContainer.querySelectorAll(".ad-dot").forEach((dot, idx) => {
-            const isActive = idx === currentIndex;
-            dot.classList.toggle("active", isActive);
-            dot.setAttribute("aria-selected", isActive ? "true" : "false");
-          });
-        }
-
-        function startTimer() {
-          clearInterval(timer);
-          timer = setInterval(() => {
-            goTo((currentIndex + 1) % count);
-          }, intervalMs);
-        }
-
-        track.innerHTML = "";
-        dotsContainer.innerHTML = "";
-
-        for (let i = 0; i < count; i++) {
-          const slide = document.createElement("div");
-          slide.className = "ad-slide";
-          slide.innerHTML =
-            '<div class="text-xs sm:text-sm font-bold tracking-tight" style="color: var(--text-primary);">' +
-              labelPrefix + ' ' + (i + 1) + ' / ' + count + ' · ' + stdLabel +
-            '</div>' +
-            '<div class="ad-dim-label text-[10px] sm:text-[11px] font-medium mt-1" style="color: var(--text-muted);">' +
-              'Ad space: ' + stdLabel + '  |  Standard: ' + stdLabel + ' (@2x: ' + retinaLabel + ')' +
-            '</div>';
-          track.appendChild(slide);
-
-          const dot = document.createElement("button");
-          dot.type = "button";
-          dot.className = "ad-dot" + (i === 0 ? " active" : "");
-          dot.setAttribute("role", "tab");
-          dot.setAttribute("aria-label", "View " + labelPrefix.toLowerCase() + " " + (i + 1));
-          dot.setAttribute("aria-selected", i === 0 ? "true" : "false");
-          dot.addEventListener("click", () => {
-            goTo(i);
-            startTimer();
-          });
-          dotsContainer.appendChild(dot);
-        }
-
-        viewport.addEventListener("touchstart", (e) => {
-          touchStartX = e.changedTouches[0].screenX;
-          clearInterval(timer);
-        }, { passive: true });
-
-        viewport.addEventListener("touchend", (e) => {
-          touchEndX = e.changedTouches[0].screenX;
-          const diff = touchStartX - touchEndX;
-          if (Math.abs(diff) > 36) {
-            if (diff > 0) {
-              goTo((currentIndex + 1) % count);
-            } else {
-              goTo((currentIndex - 1 + count) % count);
-            }
-          }
-          startTimer();
-        }, { passive: true });
-
-        updateDimensions();
-        window.addEventListener("resize", updateDimensions);
-        startTimer();
-      }
-
-      // Initialize Top Header Ads (80px tall)
-      createAdCarousel({
-        viewportId: "ad-viewport",
-        trackId: "ad-track",
-        dotsId: "ad-dots",
-        count: 10,
-        intervalMs: 4000,
-        fallbackWidth: 320,
-        fallbackHeight: 80,
-        standardLabel: "320 × 80 px",
-        retinaLabel: "640 × 160 px",
-        labelPrefix: "Placeholder Ad"
-      });
-
-      // Initialize Bottom Taller Ads (150px tall)
-      createAdCarousel({
-        viewportId: "ad-bottom-viewport",
-        trackId: "ad-bottom-track",
-        dotsId: "ad-bottom-dots",
-        count: 10,
-        intervalMs: 4500,
-        fallbackWidth: 320,
-        fallbackHeight: 180,
-        standardLabel: "320 × 180 px",
-        retinaLabel: "640 × 360 px",
-        labelPrefix: "Bottom Ad"
-      });
-
-      // Initialize Mid Ad Carousel (same dimensions as bottom ad)
-      createAdCarousel({
-        viewportId: "ad-mid-viewport",
-        trackId: "ad-mid-track",
-        dotsId: "ad-mid-dots",
-        count: 10,
-        intervalMs: 4600,
-        fallbackWidth: 320,
-        fallbackHeight: 180,
-        standardLabel: "320 × 180 px",
-        retinaLabel: "640 × 360 px",
-        labelPrefix: "Mid Ad"
-      });
+      // Ads are run by ads/ads.js (loaded at the bottom of this file)
 
       // =========================================================================
       // BUILD CATEGORIES + "SOON" QUIZ SLOTS FROM THE ACTIVE VERSION (top of file)
@@ -3492,6 +3276,7 @@
         remainingSeconds = TOTAL_TIME_SECONDS;
         isLocked = false;
         quizActive = true;
+        if (typeof window.trackEvent === "function") window.trackEvent(isRetryRun ? "quiz-retry" : "quiz-start", selectedQuiz.id);
 
         liveCorrect.textContent = "✓ 0";
         liveWrong.textContent = "✕ 0";
@@ -3709,6 +3494,7 @@
         quizActive = false;
         clearInterval(timerInterval);
         topTimerBadge.classList.remove("timer-urgent");
+        if (typeof window.trackEvent === "function") window.trackEvent(timedOut ? "quiz-timeout" : "quiz-finish", selectedQuiz && selectedQuiz.id);
 
         const answered = correctCount + wrongCount;
         const accuracy = answered > 0 ? Math.round((correctCount / answered) * 100) : 0;
