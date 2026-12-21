@@ -4,16 +4,38 @@
   <meta charset="UTF-8" />
 
 <!-- =====================================================================
-     VERSION SETTINGS: change only the word below to switch versions.
-     Options: "travel" | "basic" | "master"
-     (the categories and quizzes for each version live in vocab_data.js)
+     QUICK SETTINGS (the only lines you need to change)
+     1) ACTIVE_LANGUAGE  : "korean" | "italian"
+     2) VOCAB_DATA_VERSION: change it every time you upload a new
+        vocab_data.js so phones load the new one (any new text works)
+     3) ACTIVE_VERSION   : "travel" | "basic" | "master"
+     The same index.html works for every language. Put it in the same
+     folder as that language's vocab_data.js.
      ===================================================================== -->
 <script>
+  const ACTIVE_LANGUAGE = "korean";
+  const VOCAB_DATA_VERSION = "20261221h";
   const ACTIVE_VERSION = "travel";
+
+  // Language details (add a new language here later)
+  const LANGUAGES = {
+    korean: {
+      name: "Korean", ttsLang: "ko-KR", romHeader: "Rom.", romPlural: "romanizations",
+      storageSuffix: "", font: "'Noto Sans KR', 'Inter', sans-serif",
+      sample: { k: "김치", r: "gimchi", e: "kimchi", d: "rice" }
+    },
+    italian: {
+      name: "Italian", ttsLang: "it-IT", romHeader: "Sound", romPlural: "sound guides",
+      storageSuffix: "_it", font: "'Inter', 'Noto Sans KR', sans-serif",
+      sample: { k: "il passaporto", r: "eel pas-sa-por-to", e: "passport", d: "ticket" }
+    }
+  };
+  const LANG = LANGUAGES[ACTIVE_LANGUAGE] || LANGUAGES.korean;
 </script>
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vocab Tap - Travel Lite</title>
+  <script>document.title = "Vocab Tap - Travel Lite (" + LANG.name + ")";</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -419,7 +441,93 @@
     }
 
     .font-ko {
-      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      font-family: var(--word-font, 'Inter', 'Noto Sans KR', sans-serif);
+    }
+
+    /* Romanization on/off button + hidden state */
+    .rom-toggle-btn {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+    .rom-toggle-btn .rom-r {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-size: 9px;
+    }
+    .rom-toggle-btn.off {
+      background-color: var(--bg-elevated);
+      color: var(--text-muted);
+      border-color: var(--border-subtle);
+    }
+    .rom-toggle-btn.off .rom-r {
+      background-color: var(--text-muted);
+    }
+    .rom-toggle-btn.off .rom-word {
+      text-decoration: line-through;
+    }
+    body.rom-hidden .rom-text {
+      display: none !important;
+    }
+    #flashcard {
+      position: relative;
+      padding-top: 36px !important;
+    }
+
+    /* Tap-to-hear rows + play all button */
+    .tap-word {
+      cursor: pointer;
+      transition: box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .tap-word:active {
+      opacity: 0.8;
+    }
+    .word-playing {
+      box-shadow: 0 0 0 2px var(--accent) inset !important;
+      background-color: var(--accent-soft) !important;
+    }
+    .play-all-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      border: 1px solid var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .play-all-btn:active {
+      transform: scale(0.94);
+    }
+    .play-all-btn.playing {
+      background-color: var(--accent);
+      color: var(--accent-text);
     }
 
     .font-mono-timer {
@@ -1689,7 +1797,7 @@
         </div>
 
         <p class="text-sm sm:text-base leading-relaxed max-w-xs" style="color: var(--text-secondary);">
-          Tap the matching English meaning on the Left or Right for each Korean word. The 10-minute timer starts only when you click Start Quiz.
+          Tap the matching English meaning on the Left or Right for each <span class="lang-name">Korean</span> word. The 10-minute timer starts only when you click Start Quiz.
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-2.5 mt-1">
@@ -1711,13 +1819,14 @@
     ======================================================================= -->
     <section id="quiz-screen" class="hidden flex-col gap-4 max-w-md w-full mx-auto">
       <div id="flashcard" class="app-card p-6 sm:p-8 flex flex-col items-center text-center gap-4">
+        <button type="button" class="rom-toggle-btn" data-rom-toggle title="Show or hide romanization" aria-label="Show or hide romanization"><span class="rom-r">R</span><span class="rom-word">Rom</span></button>
         <div class="w-full flex flex-col gap-2">
           <div class="flex items-center justify-between text-xs font-semibold" style="color: var(--text-secondary);">
             <span id="progress-label">1 / 100</span>
             <div class="flex items-center gap-2">
               <span class="text-green-500 font-bold" id="live-correct">✓ 0</span>
               <span class="text-red-500 font-bold" id="live-wrong">✕ 0</span>
-              <button id="tts-mute-btn" type="button" class="icon-action-btn muted" style="width:auto;padding:0 8px;gap:4px;font-size:10px;font-weight:800;" title="Cycle Korean audio: Off → x1 → x2 → x3" aria-label="Cycle Korean audio repeat">
+              <button id="tts-mute-btn" type="button" class="icon-action-btn muted" style="width:auto;padding:0 8px;gap:4px;font-size:10px;font-weight:800;" title="Cycle audio: Off → x1 → x2 → x3" aria-label="Cycle audio repeat">
                 <svg id="tts-mute-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                   <line x1="23" y1="9" x2="17" y2="15"></line>
@@ -1725,7 +1834,7 @@
                 </svg>
                 <span id="tts-mode-label">OFF</span>
               </button>
-              <button id="tts-replay-btn" type="button" class="icon-action-btn" title="Replay Korean audio once" aria-label="Replay Korean audio once">
+              <button id="tts-replay-btn" type="button" class="icon-action-btn" title="Replay audio once" aria-label="Replay audio once">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="23 4 23 10 17 10"></polyline>
                   <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
@@ -1743,10 +1852,10 @@
 
         <div class="py-7 sm:py-9 flex flex-col items-center justify-center gap-2.5">
           <div id="word-ko" class="font-ko text-4xl sm:text-5xl font-extrabold tracking-tight" style="color: var(--text-primary);">
-            김치
+            &nbsp;
           </div>
-          <div id="word-rom" class="text-base sm:text-lg font-medium tracking-wide" style="color: var(--text-secondary);">
-            gimchi
+          <div id="word-rom" class="rom-text text-base sm:text-lg font-medium tracking-wide" style="color: var(--text-secondary);">
+            &nbsp;
           </div>
         </div>
       </div>
@@ -1755,11 +1864,11 @@
       <div class="choices-grid" role="group" aria-label="Answer choices">
         <button id="choice-left" type="button" class="choice-box left-box">
           <span class="choice-hint">Left</span>
-          <span id="choice-left-text">Kimchi</span>
+          <span id="choice-left-text"></span>
         </button>
         <button id="choice-right" type="button" class="choice-box right-box">
           <span class="choice-hint">Right</span>
-          <span id="choice-right-text">Rice</span>
+          <span id="choice-right-text"></span>
         </button>
       </div>
 
@@ -1772,7 +1881,8 @@
          VIEW 4: RESULTS SCREEN
     ======================================================================= -->
     <section id="results-screen" class="hidden flex-col gap-5">
-      <div class="app-card p-6 sm:p-7 flex flex-col gap-5 text-center">
+      <div class="app-card p-6 sm:p-7 flex flex-col gap-5 text-center" style="position: relative; padding-top: 36px;">
+        <button type="button" class="rom-toggle-btn" data-rom-toggle title="Show or hide romanization" aria-label="Show or hide romanization"><span class="rom-r">R</span><span class="rom-word">Rom</span></button>
         <div>
           <h2 id="results-heading" class="text-2xl font-extrabold inline-flex items-center justify-center gap-1.5" style="color: var(--text-primary);">Quiz Complete!</h2>
           <p id="results-subtitle" class="text-sm mt-1" style="color: var(--text-secondary);">Here is your performance summary</p>
@@ -1813,7 +1923,10 @@
             <span>Incorrect Words</span>
             <span id="wrong-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background-color: var(--error-bg); color: var(--error-text); border: 1px solid var(--error-border);">0</span>
           </h3>
-          <span id="wrong-page-indicator" class="text-xs font-semibold tabular-nums" style="color: var(--text-secondary);">0</span>
+          <div class="flex items-center gap-2">
+            <button id="wrong-play-all-btn" type="button" class="play-all-btn" title="Play all words. Tap to stop. Tap again to go on. Double-tap to start from the top." aria-label="Play all incorrect words"></button>
+            <span id="wrong-page-indicator" class="text-xs font-semibold tabular-nums" style="color: var(--text-secondary);">0</span>
+          </div>
         </div>
         <div id="wrong-words-carousel" class="wordlist-carousel"></div>
         <div id="wrong-words-dots" class="wordlist-dots" role="tablist" aria-label="Incorrect words pages"></div>
@@ -1835,13 +1948,16 @@
             <h3 id="wordlist-title" class="text-lg font-bold" style="color: var(--text-primary);">
               Complete Wordlist (All 100 Words)
             </h3>
-            <span id="wordlist-page-indicator" class="text-xs font-semibold tabular-nums" style="color: var(--text-secondary);">1–10</span>
+            <div class="flex items-center gap-2">
+              <button id="wordlist-play-all-btn" type="button" class="play-all-btn" title="Play all words. Tap to stop. Tap again to go on. Double-tap to start from the top." aria-label="Play all words in the wordlist"></button>
+              <span id="wordlist-page-indicator" class="text-xs font-semibold tabular-nums" style="color: var(--text-secondary);">1–10</span>
+            </div>
           </div>
           <div class="search-bar-wrap w-full sm:w-64">
             <input
               id="wordlist-search"
               type="text"
-              placeholder="Filter Korean, rom, or English..."
+              placeholder="Filter words or meanings..."
               class="search-bar-input"
               autocomplete="off"
             />
@@ -1872,8 +1988,8 @@
     </footer>
   </div>
 
-  <!-- External Data File: Categories & Wordlists. Change the ?v= value every time you upload a new vocab_data.js so phones load the new one -->
-  <script src="vocab_data.js?v=20261221g"></script>
+  <!-- External Data File: Categories & Wordlists. The ?v= value comes from VOCAB_DATA_VERSION at the top of this file -->
+  <script>document.write('<script src="vocab_data.js?v=' + encodeURIComponent(VOCAB_DATA_VERSION) + '"><\/script>');</script>
 
   <script>
     (function () {
@@ -1881,9 +1997,9 @@
 
       const TOTAL_TIME_SECONDS = 600;
       const THEME_STORAGE_KEY = "korean_vocab_hub_theme";
-      const PROGRESS_STORAGE_KEY = "vocab_hub_progress_v1";
-      const STREAK_STORAGE_KEY = "vocab_hub_streak_v1";
-      const ACTIVE_DAYS_STORAGE_KEY = "vocab_hub_active_days_v1";
+      const PROGRESS_STORAGE_KEY = "vocab_hub_progress_v1" + LANG.storageSuffix;
+      const STREAK_STORAGE_KEY = "vocab_hub_streak_v1" + LANG.storageSuffix;
+      const ACTIVE_DAYS_STORAGE_KEY = "vocab_hub_active_days_v1" + LANG.storageSuffix;
       const VALID_THEMES = ["dark", "light", "peach", "mint", "lavender", "sky", "rose", "butter", "sage", "coral", "sand", "mist", "plum", "olive", "terracotta", "slate", "periwinkle"];
 
       // =========================================================================
@@ -2181,7 +2297,7 @@
       const completeWordlistBody = document.getElementById("complete-wordlist-body");
 
       // =========================================================================
-      // TEXT-TO-SPEECH (ko-KR) — Auto 3x on card, Speaker = 1x, Ear = 2x
+      // TEXT-TO-SPEECH — voice for LANG.ttsLang (set at the top), repeat x1/x2/x3
       // =========================================================================
       let ttsSessionId = 0;
       let ttsRepeatTimer = null;
@@ -2207,7 +2323,10 @@
       function pickKoreanVoice() {
         if (!("speechSynthesis" in window)) return null;
         const voices = window.speechSynthesis.getVoices() || [];
-        return voices.find((v) => /ko[-_]?KR/i.test(v.lang)) || voices.find((v) => /^ko/i.test(v.lang)) || null;
+        const want = LANG.ttsLang.toLowerCase();
+        const short = want.split("-")[0];
+        return voices.find((v) => String(v.lang).replace("_", "-").toLowerCase() === want) ||
+          voices.find((v) => String(v.lang).toLowerCase().indexOf(short) === 0) || null;
       }
 
       function stopTTS() {
@@ -2244,7 +2363,7 @@
           }
           remaining -= 1;
           const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = "ko-KR";
+          utter.lang = LANG.ttsLang;
           const koVoice = pickKoreanVoice();
           if (koVoice) utter.voice = koVoice;
           utter.rate = 0.92;
@@ -2294,6 +2413,208 @@
           if (item) speakKorean(item.k, 1, false);
         });
       }
+
+      // =========================================================================
+      // LANGUAGE TEXT (from the settings at the top of the file)
+      // =========================================================================
+      document.documentElement.style.setProperty("--word-font", LANG.font);
+      document.querySelectorAll(".lang-name").forEach((el) => { el.textContent = LANG.name; });
+      wordKo.textContent = LANG.sample.k;
+      wordRom.textContent = LANG.sample.r;
+      choiceLeftText.textContent = LANG.sample.e;
+      choiceRightText.textContent = LANG.sample.d;
+      if (wordlistSearch) wordlistSearch.placeholder = "Filter " + LANG.name + ", " + LANG.romHeader.replace(".", "").toLowerCase() + ", or English...";
+
+      // =========================================================================
+      // ROMANIZATION ON / OFF (R Rom button on the quiz box and results box)
+      // =========================================================================
+      const ROM_STORAGE_KEY = "vocab_hub_rom_visible";
+      let romVisible = true;
+      try {
+        if (localStorage.getItem(ROM_STORAGE_KEY) === "false") romVisible = false;
+      } catch (e) {}
+
+      function applyRomVisibility() {
+        document.body.classList.toggle("rom-hidden", !romVisible);
+        document.querySelectorAll("[data-rom-toggle]").forEach((btn) => {
+          btn.classList.toggle("off", !romVisible);
+          btn.setAttribute("aria-pressed", romVisible ? "true" : "false");
+          btn.title = romVisible ? "Hide " + LANG.romPlural : "Show " + LANG.romPlural;
+        });
+      }
+
+      document.querySelectorAll("[data-rom-toggle]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          romVisible = !romVisible;
+          try { localStorage.setItem(ROM_STORAGE_KEY, String(romVisible)); } catch (err) {}
+          applyRomVisibility();
+          showToast(romVisible ? "Show " + LANG.romPlural : "Hide " + LANG.romPlural);
+          // Rebuild the wordlist so the columns change (keeps the play position)
+          if (!resultsScreen.classList.contains("hidden") && selectedQuiz) {
+            renderWordlist(wordlistSearch ? wordlistSearch.value : "", true);
+          }
+        });
+      });
+      applyRomVisibility();
+
+      // =========================================================================
+      // WORD AUDIO (tap a word to hear it 1x, works even if quiz audio is OFF)
+      // =========================================================================
+      let wordSpeakToken = 0;
+      function speakWordOnce(text, onDone) {
+        wordSpeakToken += 1;
+        const myToken = wordSpeakToken;
+        if (!text || !("speechSynthesis" in window)) {
+          if (onDone) setTimeout(() => { if (myToken === wordSpeakToken) onDone(); }, 300);
+          return myToken;
+        }
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = LANG.ttsLang;
+        const voice = pickKoreanVoice();
+        if (voice) utter.voice = voice;
+        utter.rate = 0.92;
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          if (myToken === wordSpeakToken && onDone) onDone();
+        };
+        utter.onend = finish;
+        utter.onerror = finish;
+        try { window.speechSynthesis.speak(utter); } catch (e) { finish(); }
+        return myToken;
+      }
+
+      function flashPlayingRow(el) {
+        if (!el) return;
+        el.classList.add("word-playing");
+        setTimeout(() => el.classList.remove("word-playing"), 900);
+      }
+
+      // =========================================================================
+      // PLAY ALL (one by one from the top). Tap = play / stop.
+      // Tap after stop = go on from the stopped word. Double-tap = start from the top.
+      // =========================================================================
+      const PLAY_ICON = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
+      const STOP_ICON = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>';
+      const listPlayers = [];
+      let currentWordlistItems = [];
+
+      function createListPlayer(cfg) {
+        const btn = document.getElementById(cfg.buttonId);
+        let playing = false;
+        let index = 0;
+        let token = 0;
+        let tapTimer = null;
+        let gapTimer = null;
+
+        function drawButton() {
+          if (!btn) return;
+          btn.classList.toggle("playing", playing);
+          btn.innerHTML = playing ? STOP_ICON + "<span>Stop</span>" : PLAY_ICON + "<span>Play all</span>";
+        }
+        function clearHighlight() {
+          const box = document.getElementById(cfg.containerId);
+          if (box) box.querySelectorAll(".word-playing").forEach((el) => el.classList.remove("word-playing"));
+        }
+        function showRow(i) {
+          const box = document.getElementById(cfg.containerId);
+          if (!box) return;
+          clearHighlight();
+          const row = box.querySelector('[data-list-pos="' + i + '"]');
+          if (row) row.classList.add("word-playing");
+          const page = Math.floor(i / cfg.pageSize);
+          const w = box.clientWidth || 1;
+          if (Math.round(box.scrollLeft / w) !== page) {
+            box.scrollTo({ left: page * w, behavior: "smooth" });
+          }
+        }
+        function playNext(myToken) {
+          if (!playing || myToken !== token) return;
+          const items = cfg.getItems();
+          if (index >= items.length) {
+            playing = false;
+            index = 0;
+            clearHighlight();
+            drawButton();
+            return;
+          }
+          showRow(index);
+          speakWordOnce(items[index].k, () => {
+            if (!playing || myToken !== token) return;
+            index += 1;
+            gapTimer = setTimeout(() => playNext(myToken), 450);
+          });
+        }
+        function start(fromIndex) {
+          stopAllListPlayers();
+          const items = cfg.getItems();
+          if (!items.length) return;
+          index = (fromIndex >= 0 && fromIndex < items.length) ? fromIndex : 0;
+          playing = true;
+          token += 1;
+          drawButton();
+          playNext(token);
+        }
+        function stop(resetToTop) {
+          const wasPlaying = playing;
+          playing = false;
+          token += 1;
+          clearTimeout(gapTimer);
+          if (resetToTop) index = 0;
+          if (wasPlaying) {
+            wordSpeakToken += 1;
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
+          clearHighlight();
+          drawButton();
+        }
+        if (btn) {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (tapTimer) {
+              // Double-tap: start again from the top
+              clearTimeout(tapTimer);
+              tapTimer = null;
+              start(0);
+              return;
+            }
+            const wasPlaying = playing;
+            if (wasPlaying) stop(false);
+            tapTimer = setTimeout(() => {
+              tapTimer = null;
+              if (!wasPlaying) start(index);
+            }, 320);
+          });
+        }
+        drawButton();
+        const api = {
+          stop: stop,
+          setIndex: (i) => { index = i; },
+          isPlaying: () => playing
+        };
+        listPlayers.push(api);
+        return api;
+      }
+
+      function stopAllListPlayers() {
+        listPlayers.forEach((p) => { if (p.isPlaying()) p.stop(false); });
+      }
+
+      const wrongPlayer = createListPlayer({
+        buttonId: "wrong-play-all-btn",
+        containerId: "wrong-words-carousel",
+        pageSize: 5,
+        getItems: () => wrongHistory
+      });
+      const wordlistPlayer = createListPlayer({
+        buttonId: "wordlist-play-all-btn",
+        containerId: "wordlist-carousel",
+        pageSize: 10,
+        getItems: () => currentWordlistItems
+      });
 
       // =========================================================================
       // localStorage Completion Tracking & Daily Streak Helpers
@@ -2917,6 +3238,7 @@
 
       // View Helpers
       function hideAllViews() {
+        stopAllListPlayers();
         hubScreen.classList.add("hidden");
         startScreen.classList.add("hidden");
         startScreen.classList.remove("flex");
@@ -3254,8 +3576,9 @@
         }
       }
 
-      function renderWordlist(filterText) {
+      function renderWordlist(filterText, keepPlayPosition) {
         if (!selectedQuiz || !wordlistCarousel) return;
+        if (wordlistPlayer) wordlistPlayer.stop(!keepPlayPosition);
         const q = (filterText || "").trim().toLowerCase();
         const filtered = selectedQuiz.words
           .map((item, idx) => ({ item, idx }))
@@ -3268,6 +3591,7 @@
             );
           });
 
+        currentWordlistItems = filtered.map(({ item }) => item);
         wordlistCarousel.innerHTML = "";
         if (filtered.length === 0) {
           wordlistCarousel.innerHTML = '<div class="wordlist-page p-4 text-center text-sm" style="color: var(--text-muted);">No matching words.</div>';
@@ -3288,26 +3612,40 @@
           const endNum = Math.min(filtered.length, (pIdx + 1) * pageSize);
 
           let rowsHtml = "";
-          group.forEach(({ item, idx }) => {
+          group.forEach(({ item, idx }, gIdx) => {
+            const listPos = pIdx * pageSize + gIdx;
             rowsHtml +=
-              '<tr style="border-bottom: 1px solid var(--border-subtle);">' +
+              '<tr class="tap-word" data-list-pos="' + listPos + '" title="Tap to hear" style="border-bottom: 1px solid var(--border-subtle);">' +
               '<td class="py-2 pr-1 font-mono-timer text-[11px]" style="color: var(--text-muted);">' + (idx + 1) + '</td>' +
               '<td class="py-2 px-1.5 font-ko font-bold text-sm sm:text-base leading-snug" style="color: var(--text-primary);">' + item.k + '</td>' +
-              '<td class="py-2 px-1.5 text-xs sm:text-sm leading-snug" style="color: var(--text-secondary);">' + romWrapHtml(item.r) + '</td>' +
+              (romVisible ? '<td class="py-2 px-1.5 text-xs sm:text-sm leading-snug" style="color: var(--text-secondary);">' + romWrapHtml(item.r) + '</td>' : '') +
               '<td class="py-2 pl-1.5 text-xs sm:text-sm font-medium leading-snug" style="color: var(--text-primary);">' + item.e + '</td>' +
               '</tr>';
           });
 
+          const colsHtml = romVisible
+            ? '<col style="width: 9%;"><col style="width: 29%;"><col style="width: 29%;"><col style="width: 33%;">'
+            : '<col style="width: 9%;"><col style="width: 45.5%;"><col style="width: 45.5%;">';
           pageEl.innerHTML =
             '<table class="wordlist-table text-left text-sm">' +
-            '<colgroup><col style="width: 9%;"><col style="width: 29%;"><col style="width: 29%;"><col style="width: 33%;"></colgroup>' +
+            '<colgroup>' + colsHtml + '</colgroup>' +
             '<thead><tr class="text-[10px] sm:text-xs uppercase tracking-wide" style="color: var(--text-secondary); border-bottom: 1px solid var(--border-subtle);">' +
             '<th class="py-2 pr-1 font-semibold">#</th>' +
-            '<th class="py-2 px-1.5 font-semibold">Korean</th>' +
-            '<th class="py-2 px-1.5 font-semibold">Rom.</th>' +
+            '<th class="py-2 px-1.5 font-semibold">' + LANG.name + '</th>' +
+            (romVisible ? '<th class="py-2 px-1.5 font-semibold">' + LANG.romHeader + '</th>' : '') +
             '<th class="py-2 pl-1.5 font-semibold">Meaning</th>' +
             '</tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
             '<div class="text-[11px] font-semibold pt-2 text-right" style="color: var(--text-muted);">Words ' + startNum + '–' + endNum + ' of ' + filtered.length + ' (swipe left/right)</div>';
+          pageEl.querySelectorAll("[data-list-pos]").forEach((tr) => {
+            tr.addEventListener("click", () => {
+              const pos = Number(tr.getAttribute("data-list-pos"));
+              const it = currentWordlistItems[pos];
+              if (!it) return;
+              stopAllListPlayers();
+              flashPlayingRow(tr);
+              speakWordOnce(it.k);
+            });
+          });
           wordlistCarousel.appendChild(pageEl);
         });
 
@@ -3417,6 +3755,7 @@
             retryWrongBtn.classList.add("hidden");
           }
         }
+        if (wrongPlayer) wrongPlayer.stop(true);
         const wrongCarousel = document.getElementById("wrong-words-carousel");
         const wrongDots = document.getElementById("wrong-words-dots");
         const wrongIndicator = document.getElementById("wrong-page-indicator");
@@ -3442,7 +3781,15 @@
             stack.className = "flex flex-col gap-1.5";
             group.forEach((item) => {
               const row = document.createElement("div");
-              row.className = "grid grid-cols-3 items-start gap-2 rounded-xl px-3 py-2 min-w-0";
+              const listPos = sIdx * perSlide + group.indexOf(item);
+              row.className = "tap-word grid grid-cols-3 items-start gap-2 rounded-xl px-3 py-2 min-w-0";
+              row.setAttribute("data-list-pos", String(listPos));
+              row.title = "Tap to hear";
+              row.addEventListener("click", () => {
+                stopAllListPlayers();
+                flashPlayingRow(row);
+                speakWordOnce(item.k);
+              });
               row.style.backgroundColor = "var(--error-bg)";
               row.style.border = "1.5px solid var(--error-border)";
               row.innerHTML =
@@ -3451,7 +3798,7 @@
                   : '<span class="text-[10px] leading-snug text-left min-w-0" style="color: var(--text-muted);">(not saved)</span>') +
                 '<div class="flex flex-col items-center text-center min-w-0">' +
                 '<span class="font-ko font-bold wrap-any leading-snug w-full" style="color: #000000; font-size: calc(1rem + 3pt);">' + item.k + '</span>' +
-                '<span class="wrap-any leading-snug w-full" style="color: var(--text-secondary); font-size: calc(10px + 3pt);">' + romWrapHtml(item.r) + '</span>' +
+                '<span class="rom-text wrap-any leading-snug w-full" style="color: var(--text-secondary); font-size: calc(10px + 3pt);">' + romWrapHtml(item.r) + '</span>' +
                 '</div>' +
                 '<span class="text-xs font-semibold wrap-any leading-snug text-right min-w-0" style="color: var(--success-border);">✓ ' + item.e + '</span>';
               stack.appendChild(row);
@@ -3564,7 +3911,7 @@
       const wordlistSearchClear = document.getElementById("wordlist-search-clear");
       wordlistSearch.addEventListener("input", (e) => {
         if (wordlistSearchClear) wordlistSearchClear.classList.toggle("hidden", !e.target.value);
-        renderWordlist(e.target.value);
+        renderWordlist(e.target.value, false);
       });
       if (wordlistSearchClear) {
         wordlistSearchClear.addEventListener("click", () => {
@@ -3608,7 +3955,7 @@
 
       const shieldToggleBtn = document.getElementById("shield-toggle-btn");
       const hubFreezeSub = document.getElementById("hub-freeze-sub");
-      const SHIELD_STORAGE_KEY = "vocab_hub_shield_on";
+      const SHIELD_STORAGE_KEY = "vocab_hub_shield_on" + LANG.storageSuffix;
       let shieldEnabled = true;
       try {
         const savedShield = localStorage.getItem(SHIELD_STORAGE_KEY);
