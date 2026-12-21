@@ -2002,6 +2002,13 @@
         // Ready quizzes whose category is not in the active version stay in vocab_data.js but are hidden here
         MASTER_WORDLIST.length = 0;
         rebuilt.forEach((q) => MASTER_WORDLIST.push(q));
+        // No capital letters: show romanization and English meanings in lowercase
+        MASTER_WORDLIST.forEach((q) => {
+          (q.words || []).forEach((w) => {
+            if (typeof w.r === "string") w.r = w.r.toLowerCase();
+            if (typeof w.e === "string") w.e = w.e.toLowerCase();
+          });
+        });
       }
 
       // Guard if vocab_data.js is missing or not in the same folder
@@ -3325,7 +3332,7 @@
           if (!selectedQuiz) return;
           const qp = getQuizProgress(selectedQuiz.id);
           if (qp && Array.isArray(qp.missedWords) && qp.missedWords.length > 0) {
-            startQuiz(qp.missedWords);
+            startQuiz(qp.missedWords.map((w) => ({ k: w.k, r: String(w.r || "").toLowerCase(), e: String(w.e || "").toLowerCase() })));
           }
         });
       }
