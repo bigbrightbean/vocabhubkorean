@@ -1,6 +1,6 @@
 /* =============================================================================
    VOCAB TAP — ADS  (ads/ads.js)  —  KOREAN
-   Runs the 3 ad sliders: header (top), mid (results page), bottom (footer).
+   Runs the ad sliders: header (top), mid (results page, shown 3 times), bottom (footer).
    You only need to change the settings in PART A. Leave PART B alone.
 
    FOLDERS (next to index.html):
@@ -116,6 +116,14 @@ const AD_SHOW_BADGE_ON_PICTURES = true;
     }
   };
 
+  // The mid ad shows in 3 places on the results page (same pictures + links in all 3):
+  //   after the results box · after Incorrect Words · after Complete Wordlist
+  const MID_COPIES = [
+    { viewportId: "ad-mid2-viewport", trackId: "ad-mid2-track", dotsId: "ad-mid2-dots" },
+    { viewportId: "ad-mid-viewport",  trackId: "ad-mid-track",  dotsId: "ad-mid-dots" },
+    { viewportId: "ad-mid3-viewport", trackId: "ad-mid3-track", dotsId: "ad-mid3-dots" }
+  ];
+
   // ---------- styles for the ad sliders ----------
   const css = `
     .ad-carousel-wrap { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -124,7 +132,7 @@ const AD_SHOW_BADGE_ON_PICTURES = true;
     .ad-viewport.has-media { border-style: solid; }
     ${AD_SHOW_BADGE_ON_PICTURES ? '' : '.ad-viewport.has-media .ad-badge { display: none; }'}
     .ad-viewport-bottom { aspect-ratio: ${AD_SHAPE.bottom}; }
-    #ad-mid-viewport { aspect-ratio: ${AD_SHAPE.mid}; }
+    #ad-mid-viewport, .ad-viewport-mid { aspect-ratio: ${AD_SHAPE.mid}; }
     .ad-track { display: flex; width: 100%; height: 100%; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
     .ad-slide { flex: 0 0 100%; width: 100%; height: 100%; position: relative; user-select: none; }
     .ad-link { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; text-decoration: none; color: inherit; }
@@ -206,8 +214,8 @@ const AD_SHOW_BADGE_ON_PICTURES = true;
   }
 
   // ---------- build one slider ----------
-  function buildSlider(slotName) {
-    const slot = SLOTS[slotName];
+  function buildSlider(slotName, ids) {
+    const slot = Object.assign({}, SLOTS[slotName], ids || {});
     const viewport = document.getElementById(slot.viewportId);
     const track = document.getElementById(slot.trackId);
     const dots = document.getElementById(slot.dotsId);
@@ -287,7 +295,7 @@ const AD_SHOW_BADGE_ON_PICTURES = true;
 
   function init() {
     buildSlider("header");
-    buildSlider("mid");
+    MID_COPIES.forEach((ids) => buildSlider("mid", ids));
     buildSlider("bottom");
   }
   if (document.readyState === "loading") {

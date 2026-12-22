@@ -11,6 +11,19 @@
      3) ACTIVE_VERSION   : "travel" | "basic" | "master"
      The same index.html works for every language. Put it in the same
      folder as that language's vocab_data.js.
+
+     LANGUAGE "script" SETTING (in LANGUAGES below) — how words look in
+     the Incorrect Words section:
+       script: "special" -> languages with special characters
+                            (Korean, Japanese, Chinese, Russian, Thai,
+                            Arabic, Hindi ...). The word is shown at the
+                            normal (bigger) size and may wrap anywhere.
+       script: "latin"   -> languages with no special characters
+                            (Italian, Spanish, French, German, Portuguese,
+                            Indonesian ...). The word is shown 3pt smaller
+                            and only moves to the next line at the end of
+                            a whole word: "niente / da / dichiarare",
+                            never "dichiara / re".
      ===================================================================== -->
 <script>
   const ACTIVE_LANGUAGE = "korean";
@@ -23,11 +36,13 @@
   const LANGUAGES = {
     korean: {
       name: "Korean", ttsLang: "ko-KR", romHeader: "Rom.", romPlural: "romanizations",
+      script: "special", // special characters: big word, can wrap anywhere
       storageSuffix: "", font: "'Noto Sans KR', 'Inter', sans-serif",
       sample: { k: "김치", r: "gimchi", e: "kimchi", d: "rice" }
     },
     italian: {
       name: "Italian", ttsLang: "it-IT", romHeader: "Sound", romPlural: "sound guides",
+      script: "latin", // no special characters: 3pt smaller, wraps only between whole words
       storageSuffix: "_it", font: "'Inter', 'Noto Sans KR', sans-serif",
       sample: { k: "il passaporto", r: "eel pas-sa-por-to", e: "passport", d: "ticket" }
     }
@@ -419,6 +434,161 @@
       --error-border: #e55353;
       --error-text: #991b1b;
       --shadow-card: 0 10px 28px rgba(110, 127, 212, 0.12);
+    }
+
+    /* 7 extra muted, easy-on-the-eyes themes */
+    [data-theme="dove"] {
+      --bg-main: #F2F0ED;
+      --bg-card: #FAF9F7;
+      --bg-elevated: #E7E3DE;
+      --bg-pill: #DCD6CF;
+      --border-subtle: #D3CCC4;
+      --text-primary: #33302C;
+      --text-secondary: #5E5850;
+      --text-muted: #877F75;
+      --accent: #8C8178;
+      --accent-hover: #766C63;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(140, 129, 120, 0.2);
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --success-border: #22b573;
+      --success-text: #166534;
+      --error-bg: rgba(239, 68, 68, 0.13);
+      --error-border: #e55353;
+      --error-text: #991b1b;
+      --shadow-card: 0 10px 28px rgba(140, 129, 120, 0.12);
+    }
+
+    [data-theme="seafoam"] {
+      --bg-main: #EAF4F2;
+      --bg-card: #F6FBFA;
+      --bg-elevated: #D9EBE7;
+      --bg-pill: #C9E2DC;
+      --border-subtle: #BEDAD3;
+      --text-primary: #1F3632;
+      --text-secondary: #45625C;
+      --text-muted: #6C8A84;
+      --accent: #4F9A8C;
+      --accent-hover: #3F8376;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(79, 154, 140, 0.2);
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --success-border: #22b573;
+      --success-text: #166534;
+      --error-bg: rgba(239, 68, 68, 0.13);
+      --error-border: #e55353;
+      --error-text: #991b1b;
+      --shadow-card: 0 10px 28px rgba(79, 154, 140, 0.12);
+    }
+
+    [data-theme="blush"] {
+      --bg-main: #F7EEEE;
+      --bg-card: #FDF8F8;
+      --bg-elevated: #EEDFDF;
+      --bg-pill: #E5D0D0;
+      --border-subtle: #DEC6C6;
+      --text-primary: #3E2A2C;
+      --text-secondary: #6B5053;
+      --text-muted: #93777A;
+      --accent: #B5797F;
+      --accent-hover: #9E6369;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(181, 121, 127, 0.2);
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --success-border: #22b573;
+      --success-text: #166534;
+      --error-bg: rgba(239, 68, 68, 0.13);
+      --error-border: #e55353;
+      --error-text: #991b1b;
+      --shadow-card: 0 10px 28px rgba(181, 121, 127, 0.12);
+    }
+
+    [data-theme="denim"] {
+      --bg-main: #ECF0F5;
+      --bg-card: #F8FAFC;
+      --bg-elevated: #DCE3ED;
+      --bg-pill: #CBD6E4;
+      --border-subtle: #BFCCDD;
+      --text-primary: #1F2B3B;
+      --text-secondary: #46566D;
+      --text-muted: #6E7E96;
+      --accent: #5A7398;
+      --accent-hover: #486083;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(90, 115, 152, 0.2);
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --success-border: #22b573;
+      --success-text: #166534;
+      --error-bg: rgba(239, 68, 68, 0.13);
+      --error-border: #e55353;
+      --error-text: #991b1b;
+      --shadow-card: 0 10px 28px rgba(90, 115, 152, 0.12);
+    }
+
+    [data-theme="mauve"] {
+      --bg-main: #F3EEF2;
+      --bg-card: #FBF8FA;
+      --bg-elevated: #E7DEE5;
+      --bg-pill: #DACDD7;
+      --border-subtle: #D1C2CD;
+      --text-primary: #352832;
+      --text-secondary: #625260;
+      --text-muted: #8B7A88;
+      --accent: #93738D;
+      --accent-hover: #7D5F77;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(147, 115, 141, 0.2);
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --success-border: #22b573;
+      --success-text: #166534;
+      --error-bg: rgba(239, 68, 68, 0.13);
+      --error-border: #e55353;
+      --error-text: #991b1b;
+      --shadow-card: 0 10px 28px rgba(147, 115, 141, 0.12);
+    }
+
+    [data-theme="honey"] {
+      --bg-main: #F6F1E4;
+      --bg-card: #FCFAF4;
+      --bg-elevated: #ECE3CC;
+      --bg-pill: #E2D6B6;
+      --border-subtle: #D9CCA8;
+      --text-primary: #3A321E;
+      --text-secondary: #665A3D;
+      --text-muted: #8E8263;
+      --accent: #B0924A;
+      --accent-hover: #977C3A;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(176, 146, 74, 0.2);
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --success-border: #22b573;
+      --success-text: #166534;
+      --error-bg: rgba(239, 68, 68, 0.13);
+      --error-border: #e55353;
+      --error-text: #991b1b;
+      --shadow-card: 0 10px 28px rgba(176, 146, 74, 0.12);
+    }
+
+    [data-theme="midnight"] {
+      --bg-main: #151B26;
+      --bg-card: #1C2431;
+      --bg-elevated: #242E3D;
+      --bg-pill: #1A2230;
+      --border-subtle: #2E3A4C;
+      --text-primary: #E4E9F1;
+      --text-secondary: #A3AEBE;
+      --text-muted: #76829A;
+      --accent: #6B8CC7;
+      --accent-hover: #82A0D6;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(107, 140, 199, 0.24);
+      --success-bg: rgba(34, 197, 94, 0.18);
+      --success-border: #22c55e;
+      --success-text: #bbf7d0;
+      --error-bg: rgba(239, 68, 68, 0.18);
+      --error-border: #ef4444;
+      --error-text: #fecaca;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.4);
     }
 
     /* =========================================================================
@@ -1230,29 +1400,6 @@
     .audio-toggle-btn.muted {
       opacity: 0.65;
     }
-    .filter-action-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-      background-color: var(--bg-elevated);
-      color: var(--text-primary);
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-    .filter-action-btn:hover,
-    .filter-action-btn.active {
-      border-color: var(--accent);
-      background-color: var(--accent-soft);
-      color: var(--accent);
-    }
-
     @keyframes classicFireFlicker {
       0% { transform: scale(1) rotate(-3deg); filter: drop-shadow(0 0 4px rgba(251, 146, 60, 0.7)); }
       25% { transform: scale(1.12, 1.18) rotate(3deg); filter: drop-shadow(0 -2px 9px rgba(249, 115, 22, 0.95)); }
@@ -1457,6 +1604,439 @@
       vertical-align: top;
     }
 
+    /* Incorrect words: 2 columns (word | correct + wrong) */
+    .wrong-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 10px;
+    }
+    /* "latin" languages: only break between whole words, never inside a word */
+    .wrap-words {
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: normal;
+      hyphens: manual;
+    }
+
+    /* Complete wordlist: double-tap highlight + press-and-hold color code */
+    .wordlist-table tr.tap-word {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .row-hl .mark-word {
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+    .color-picker-pop {
+      position: fixed;
+      z-index: 10001;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 9px;
+      border-radius: 9999px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      animation: pickerPop 0.16s ease-out;
+    }
+    @keyframes pickerPop {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .color-dot-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 2px solid rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      flex-shrink: 0;
+      position: relative;
+      transition: transform 0.12s ease;
+      padding: 0;
+    }
+    .color-dot-btn:active { transform: scale(0.88); }
+    .color-dot-btn.selected { outline: 3px solid var(--text-primary); outline-offset: 1px; }
+    .color-dot-btn.none-dot {
+      background-color: var(--bg-elevated);
+      border-color: var(--text-muted);
+      overflow: hidden;
+    }
+    .color-dot-btn.none-dot::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -3px;
+      width: 2.5px;
+      height: 28px;
+      background-color: #ef4444;
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .color-swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      vertical-align: -1px;
+      margin-right: 3px;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+    }
+
+    /* Wordlist "Show:" strip (one line, scrolls sideways) */
+    .show-strip {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding: 2px 0 4px 0;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .show-strip::-webkit-scrollbar { display: none; }
+    .show-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .show-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 7px;
+      border-radius: 9999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      background-color: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1.5px solid var(--border-subtle);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .show-pill:hover { border-color: var(--accent); color: var(--text-primary); }
+    .show-pill.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .show-reset-btn {
+      margin-left: auto;
+      padding: 4px 7px;
+      border-radius: 9999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border: 1.5px solid var(--error-border);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .color-group-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      margin-bottom: 6px;
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Tap-sound on/off button (in each Show line) */
+    .sec-audio-btn {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .sec-audio-btn.muted {
+      border-color: var(--border-subtle);
+      background-color: var(--bg-elevated);
+      color: var(--text-muted);
+    }
+    .show-strip .show-reset-btn { margin-left: 0; }
+    /* small phones: drop the "Show:" label so the whole line fits */
+    @media (max-width: 400px) { .show-strip .show-label { display: none; } .show-strip { gap: 3px; } }
+
+    /* Color Code: one line of the colors in use */
+    .color-cloud {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 3px 2px 5px 2px;
+      scrollbar-width: none;
+    }
+    .color-cloud::-webkit-scrollbar { display: none; }
+    .color-cloud.hidden { display: none; }
+    .cloud-all {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-subtle);
+      background-color: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cloud-all.selected { border-color: var(--accent); background-color: var(--accent); color: var(--accent-text); }
+    .cloud-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 2px solid rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .cloud-dot.selected { outline: 3px solid var(--text-primary); outline-offset: 2px; }
+    .cloud-empty { font-size: 0.7rem; color: var(--text-muted); }
+
+    /* Starred words rows: 2 columns (word | meaning) */
+    .star-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 10px;
+    }
+
+    /* Reset sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10003;
+      background-color: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    @media (min-width: 640px) { .sheet-backdrop { align-items: center; } }
+    .sheet {
+      width: min(400px, 100%);
+      max-height: 86vh;
+      overflow-y: auto;
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 22px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+      padding: 16px;
+      animation: pickerPop 0.16s ease-out;
+    }
+    .sheet-title { font-size: 1rem; font-weight: 800; }
+    .sheet-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+    .sheet-label { font-size: 0.72rem; font-weight: 800; color: var(--text-secondary); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .reset-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .reset-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 9px 4px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-subtle);
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      text-align: center;
+    }
+    .reset-opt small { font-size: 0.66rem; font-weight: 600; color: var(--text-muted); }
+    .reset-opt.selected { border-color: var(--error-border); background-color: var(--error-bg); color: var(--error-text); }
+    .reset-opt.selected small { color: var(--error-text); }
+    .reset-opt:disabled { opacity: 0.4; cursor: not-allowed; }
+    .reset-colors { display: flex; flex-wrap: wrap; gap: 6px; transition: opacity 0.15s ease; }
+    .reset-colors.off { opacity: 0.35; pointer-events: none; }
+    .reset-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--border-subtle);
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .reset-chip .color-swatch { width: 14px; height: 14px; margin: 0; }
+    .reset-chip.selected { border-color: var(--text-primary); box-shadow: 0 0 0 1px var(--text-primary) inset; }
+    .reset-chip .tick { font-size: 0.7rem; width: 10px; }
+    .sheet-actions { display: flex; gap: 8px; margin-top: 16px; }
+    .sheet-actions button { flex: 1; min-height: 44px; border-radius: 9999px; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+    .sheet-cancel { background-color: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-subtle); }
+    .sheet-delete { background-color: #ef4444; color: #ffffff; border: none; }
+    .sheet-delete:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Quiz card: star (top left), ? + R (top right) */
+    .quiz-star-btn {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      z-index: 3;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 14px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.2s ease;
+    }
+    .quiz-star-btn .star-emoji { filter: grayscale(100%); opacity: 0.45; }
+    .quiz-star-btn.on {
+      background-color: rgba(250, 204, 21, 0.2);
+      border-color: #facc15;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
+    }
+    .quiz-star-btn.on .star-emoji { filter: none; opacity: 1; }
+    .quiz-star-btn:active { transform: scale(0.9); }
+    .card-top-right {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-top-right .rom-toggle-btn { position: static; }
+    .help-btn.help-btn-sm { width: 24px; height: 24px; font-size: 0.78rem; }
+
+    /* "?" help button + help panel */
+    .help-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      border: 1px solid var(--accent);
+      background-color: var(--bg-card);
+      color: var(--accent);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .help-btn:active { transform: scale(0.94); }
+    .help-btn.open { background-color: var(--accent); color: var(--accent-text); }
+    #help-panel {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(16px);
+      width: min(380px, 92vw);
+      max-height: 72vh;
+      overflow-y: auto;
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      border: 1.5px solid var(--accent);
+      border-radius: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      padding: 14px 16px 12px 16px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      z-index: 10002;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #help-panel.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    #help-panel .help-title { font-size: 0.95rem; font-weight: 800; }
+    #help-panel .help-sep { border: none; border-top: 1px solid var(--border-subtle); margin: 8px 0; }
+    #help-panel .help-item { display: flex; gap: 8px; margin: 6px 0; }
+    #help-panel .help-num {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-size: 0.7rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    #help-panel .help-close {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    #help-panel .help-timer {
+      height: 3px;
+      border-radius: 9999px;
+      background-color: var(--accent);
+      margin-top: 8px;
+      transform-origin: left;
+    }
+
+    /* Start screen: 3 buttons, same size and spacing */
+    .start-btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 300px;
+      margin-top: 4px;
+    }
+    .start-btn-stack > button {
+      width: 100%;
+      min-height: 52px;
+      padding: 0 16px;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     /* Toast notification for placeholder quizzes */
     #toast-banner {
       position: fixed;
@@ -1552,6 +2132,27 @@
         </button>
         <button type="button" class="theme-pill" data-set-theme="periwinkle">
           <span class="theme-dot" style="background: #C0C7EB;"></span> Periwinkle
+        </button>
+        <button type="button" class="theme-pill" data-set-theme="dove">
+          <span class="theme-dot" style="background: #D3CCC4;"></span> Dove
+        </button>
+        <button type="button" class="theme-pill" data-set-theme="seafoam">
+          <span class="theme-dot" style="background: #A9D3CA;"></span> Seafoam
+        </button>
+        <button type="button" class="theme-pill" data-set-theme="blush">
+          <span class="theme-dot" style="background: #E3C1C4;"></span> Blush
+        </button>
+        <button type="button" class="theme-pill" data-set-theme="denim">
+          <span class="theme-dot" style="background: #A9BAD3;"></span> Denim
+        </button>
+        <button type="button" class="theme-pill" data-set-theme="mauve">
+          <span class="theme-dot" style="background: #CDB4C8;"></span> Mauve
+        </button>
+        <button type="button" class="theme-pill" data-set-theme="honey">
+          <span class="theme-dot" style="background: #E3CB8E;"></span> Honey
+        </button>
+        <button type="button" class="theme-pill" data-set-theme="midnight">
+          <span class="theme-dot" style="background: #1C2431;"></span> Midnight
         </button>
       </nav>
 
@@ -1687,7 +2288,6 @@
             All Categories
           </h2>
           <div class="flex items-center gap-2">
-            <button id="hub-filter-btn" type="button" class="filter-action-btn" title="Filter ready quizzes">Filter</button>
             <button id="cat-prev-btn" type="button" class="cat-nav-btn" aria-label="Previous category" title="Previous category">←</button>
             <span id="categories-count-badge" class="text-xs font-semibold tabular-nums min-w-[54px] text-center" style="color: var(--text-secondary);">1 of 1</span>
             <button id="cat-next-btn" type="button" class="cat-nav-btn" aria-label="Next category" title="Next category">→</button>
@@ -1722,17 +2322,17 @@
           Tap the matching English meaning on the Left or Right for each <span class="lang-name">Korean</span> word. The 10-minute timer starts only when you click Start Quiz.
         </p>
 
-        <div class="flex flex-wrap items-center justify-center gap-2.5 mt-1">
-          <button id="start-btn" type="button" class="btn-primary px-8 py-3.5 text-base tracking-wide">
+        <div class="start-btn-stack">
+          <button id="start-btn" type="button" class="btn-primary">
             Start Quiz
           </button>
-          <button id="start-retry-wrong-btn" type="button" class="btn-secondary hidden px-6 py-3.5 text-base tracking-wide">
+          <button id="start-retry-wrong-btn" type="button" class="btn-secondary hidden">
             Retry Incorrect
           </button>
+          <button id="start-review-btn" type="button" class="btn-secondary hidden">
+            Review Previous Quiz Results
+          </button>
         </div>
-        <button id="start-review-btn" type="button" class="btn-secondary hidden px-6 py-3.5 text-base tracking-wide">
-          Review Previous Quiz Results
-        </button>
       </div>
     </section>
 
@@ -1741,7 +2341,11 @@
     ======================================================================= -->
     <section id="quiz-screen" class="hidden flex-col gap-4 max-w-md w-full mx-auto">
       <div id="flashcard" class="app-card p-6 sm:p-8 flex flex-col items-center text-center gap-4">
-        <button type="button" class="rom-toggle-btn" data-rom-toggle title="Show or hide romanization" aria-label="Show or hide romanization"><span class="rom-r">R</span><span class="rom-word">Rom</span></button>
+        <button id="quiz-star-btn" type="button" class="quiz-star-btn" title="Star this word" aria-label="Star this word" aria-pressed="false"><span class="star-emoji">⭐</span></button>
+        <div class="card-top-right">
+          <button id="quiz-help-btn" type="button" class="help-btn help-btn-sm" title="How the quiz works" aria-label="How the quiz works" aria-expanded="false">?</button>
+          <button type="button" class="rom-toggle-btn" data-rom-toggle title="Show or hide romanization" aria-label="Show or hide romanization"><span class="rom-r">R</span><span class="rom-word">Rom</span></button>
+        </div>
         <div class="w-full flex flex-col gap-2">
           <div class="flex items-center justify-between text-xs font-semibold" style="color: var(--text-secondary);">
             <span id="progress-label">1 / 100</span>
@@ -1838,6 +2442,15 @@
         </div>
       </div>
 
+      <!-- Mid Advertisement Space #2 (same ads, links and size as the other mid ad boxes) -->
+      <section class="ad-carousel-wrap" aria-label="Mid sponsored advertisements (after results)">
+        <div id="ad-mid2-viewport" class="ad-viewport ad-viewport-mid">
+          <span class="ad-badge">AD</span>
+          <div id="ad-mid2-track" class="ad-track"></div>
+        </div>
+        <div id="ad-mid2-dots" class="ad-dots" role="tablist" aria-label="Mid sponsored advertisements (after results) slides"></div>
+      </section>
+
       <!-- Incorrect Words Section -->
       <div class="app-card p-5 sm:p-6 flex flex-col gap-4" style="position: relative; padding-top: 38px;">
         <button type="button" class="rom-toggle-btn" data-rom-toggle title="Show or hide romanization" aria-label="Show or hide romanization"><span class="rom-r">R</span><span class="rom-word">Rom</span></button>
@@ -1848,16 +2461,18 @@
           </h3>
           <div class="flex items-center gap-2">
             <button id="wrong-play-all-btn" type="button" class="play-all-btn" title="Play all words" aria-label="Play all words"></button>
+            <button id="wrong-help-btn" type="button" class="help-btn" title="How to use this list" aria-label="How to use this list" aria-expanded="false">?</button>
             <span id="wrong-page-indicator" class="text-xs font-semibold tabular-nums" style="color: var(--text-secondary);">0</span>
           </div>
         </div>
+        <div id="wrong-tools"></div>
         <div id="wrong-words-carousel" class="wordlist-carousel"></div>
         <div id="wrong-words-dots" class="wordlist-dots" role="tablist" aria-label="Incorrect words pages"></div>
       </div>
 
       <!-- Mid Advertisement Space (same dimensions as bottom ad space) -->
       <section class="ad-carousel-wrap" aria-label="Mid sponsored advertisements">
-        <div id="ad-mid-viewport" class="ad-viewport ad-viewport-bottom">
+        <div id="ad-mid-viewport" class="ad-viewport ad-viewport-mid">
           <span class="ad-badge">AD</span>
           <div id="ad-mid-track" class="ad-track"></div>
         </div>
@@ -1870,10 +2485,11 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center justify-between gap-2">
             <h3 id="wordlist-title" class="text-lg font-bold" style="color: var(--text-primary);">
-              Complete Wordlist (All 100 Words)
+              Complete Wordlist
             </h3>
             <div class="flex items-center gap-2">
               <button id="wordlist-play-all-btn" type="button" class="play-all-btn" title="Play all words" aria-label="Play all words"></button>
+              <button id="wordlist-help-btn" type="button" class="help-btn" title="How to use the wordlist" aria-label="How to use the wordlist" aria-expanded="false">?</button>
               <span id="wordlist-page-indicator" class="text-xs font-semibold tabular-nums" style="color: var(--text-secondary);">1–10</span>
             </div>
           </div>
@@ -1895,8 +2511,38 @@
           </div>
         </div>
 
+        <div id="wordlist-tools"></div>
+
         <div id="wordlist-carousel" class="wordlist-carousel"></div>
         <div id="wordlist-dots" class="wordlist-dots" role="tablist" aria-label="Wordlist pages"></div>
+      </div>
+
+      <!-- Mid Advertisement Space #3 (same ads, links and size as the other mid ad boxes) -->
+      <section class="ad-carousel-wrap" aria-label="Mid sponsored advertisements (after wordlist)">
+        <div id="ad-mid3-viewport" class="ad-viewport ad-viewport-mid">
+          <span class="ad-badge">AD</span>
+          <div id="ad-mid3-track" class="ad-track"></div>
+        </div>
+        <div id="ad-mid3-dots" class="ad-dots" role="tablist" aria-label="Mid sponsored advertisements (after wordlist) slides"></div>
+      </section>
+
+      <!-- Starred Words (words the player starred during the quiz) -->
+      <div class="app-card p-5 sm:p-6 flex flex-col gap-4" style="position: relative; padding-top: 38px;">
+        <button type="button" class="rom-toggle-btn" data-rom-toggle title="Show or hide romanization" aria-label="Show or hide romanization"><span class="rom-r">R</span><span class="rom-word">Rom</span></button>
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-lg font-bold flex items-center gap-2" style="color: var(--text-primary);">
+            <span>Starred Words</span>
+            <span id="star-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background-color: rgba(250, 204, 21, 0.2); color: var(--text-primary); border: 1px solid #facc15;">0</span>
+          </h3>
+          <div class="flex items-center gap-2">
+            <button id="star-play-all-btn" type="button" class="play-all-btn" title="Play all words" aria-label="Play all words"></button>
+            <button id="star-help-btn" type="button" class="help-btn" title="How to use this list" aria-label="How to use this list" aria-expanded="false">?</button>
+            <span id="star-page-indicator" class="text-xs font-semibold tabular-nums" style="color: var(--text-secondary);">0</span>
+          </div>
+        </div>
+        <div id="star-tools"></div>
+        <div id="star-words-carousel" class="wordlist-carousel"></div>
+        <div id="star-words-dots" class="wordlist-dots" role="tablist" aria-label="Starred words pages"></div>
       </div>
     </section>
 
@@ -1928,7 +2574,7 @@
       const PROGRESS_STORAGE_KEY = "vocab_hub_progress_v1" + LANG.storageSuffix;
       const STREAK_STORAGE_KEY = "vocab_hub_streak_v1" + LANG.storageSuffix;
       const ACTIVE_DAYS_STORAGE_KEY = "vocab_hub_active_days_v1" + LANG.storageSuffix;
-      const VALID_THEMES = ["dark", "light", "peach", "mint", "lavender", "sky", "rose", "butter", "sage", "coral", "sand", "mist", "plum", "olive", "terracotta", "slate", "periwinkle"];
+      const VALID_THEMES = ["dark", "light", "peach", "mint", "lavender", "sky", "rose", "butter", "sage", "coral", "sand", "mist", "plum", "olive", "terracotta", "slate", "periwinkle", "dove", "seafoam", "blush", "denim", "mauve", "honey", "midnight"];
 
       // Ads are run by ads/ads.js (loaded at the bottom of this file)
 
@@ -2061,7 +2707,6 @@
       const wordlistPageIndicator = document.getElementById("wordlist-page-indicator");
       const wordlistFilterBtn = document.getElementById("wordlist-filter-btn");
       let confettiShownForStreakCycle = false;
-      const hubFilterBtn = document.getElementById("hub-filter-btn");
       const progressCarousel = document.getElementById("progress-carousel");
       let ttsRepeatMode = 0; // 0=muted, 1=x1, 2=x2, 3=x3
       let ttsMuted = true;
@@ -2241,9 +2886,9 @@
           try { localStorage.setItem(ROM_STORAGE_KEY, String(romVisible)); } catch (err) {}
           applyRomVisibility();
           showToast(romVisible ? "Show " + LANG.romPlural : "Hide " + LANG.romPlural);
-          // Rebuild the wordlist so the columns change (keeps the play position)
+          // Rebuild the word lists so the columns change (keeps the play position)
           if (!resultsScreen.classList.contains("hidden") && selectedQuiz) {
-            renderWordlist(wordlistSearch ? wordlistSearch.value : "", true);
+            renderAllSections(true);
           }
         });
       });
@@ -2291,7 +2936,6 @@
       const PLAY_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
       const STOP_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>';
       const listPlayers = [];
-      let currentWordlistItems = [];
 
       function createListPlayer(cfg) {
         const btn = document.getElementById(cfg.buttonId);
@@ -2317,7 +2961,9 @@
           clearHighlight();
           const row = box.querySelector('[data-list-pos="' + i + '"]');
           if (row) row.classList.add("word-playing");
-          const page = Math.floor(i / cfg.pageSize);
+          let page = Math.floor(i / cfg.pageSize);
+          const pageEl = row ? row.closest(".wordlist-page") : null;
+          if (pageEl) page = Array.prototype.indexOf.call(box.children, pageEl);
           const w = box.clientWidth || 1;
           if (Math.round(box.scrollLeft / w) !== page) {
             box.scrollTo({ left: page * w, behavior: "smooth" });
@@ -2401,18 +3047,6 @@
         listPlayers.forEach((p) => { if (p.isPlaying()) p.stop(false); });
       }
 
-      const wrongPlayer = createListPlayer({
-        buttonId: "wrong-play-all-btn",
-        containerId: "wrong-words-carousel",
-        pageSize: 5,
-        getItems: () => wrongHistory
-      });
-      const wordlistPlayer = createListPlayer({
-        buttonId: "wordlist-play-all-btn",
-        containerId: "wordlist-carousel",
-        pageSize: 10,
-        getItems: () => currentWordlistItems
-      });
 
       // =========================================================================
       // localStorage Completion Tracking & Daily Streak Helpers
@@ -3026,18 +3660,13 @@
         hubSearchInput.focus();
       });
 
-      if (hubFilterBtn) {
-        hubFilterBtn.addEventListener("click", () => {
-          filterReadyOnly = !filterReadyOnly;
-          hubFilterBtn.classList.toggle("active", filterReadyOnly);
-          hubFilterBtn.textContent = filterReadyOnly ? "Ready Only ✓" : "Filter";
-          renderHub();
-        });
-      }
 
       // View Helpers
       function hideAllViews() {
         stopAllListPlayers();
+        if (typeof hideHelp === "function") hideHelp();
+        if (typeof closeColorPicker === "function") closeColorPicker();
+        if (typeof closeResetSheet === "function") closeResetSheet();
         hubScreen.classList.add("hidden");
         startScreen.classList.add("hidden");
         startScreen.classList.remove("flex");
@@ -3333,6 +3962,7 @@
         flashcard.classList.remove("card-enter");
         void flashcard.offsetWidth;
         flashcard.classList.add("card-enter");
+        drawQuizStar();
         ttsAutoFinishedForCard = false;
         updateTtsButtonUI();
         if (ttsRepeatMode > 0) { speakKorean(item.k, ttsRepeatMode, true); } else { stopTTS(); }
@@ -3376,118 +4006,765 @@
         }
       }
 
-      function renderWordlist(filterText, keepPlayPosition) {
-        if (!selectedQuiz || !wordlistCarousel) return;
-        if (wordlistPlayer) wordlistPlayer.stop(!keepPlayPosition);
-        const q = (filterText || "").trim().toLowerCase();
-        const filtered = selectedQuiz.words
-          .map((item, idx) => ({ item, idx }))
-          .filter(({ item }) => {
-            if (!q) return true;
-            return (
-              item.k.toLowerCase().includes(q) ||
-              item.r.toLowerCase().includes(q) ||
-              item.e.toLowerCase().includes(q)
-            );
-          });
+      // =========================================================================
+      // WORD LISTS (Incorrect Words, Complete Wordlist, Starred Words)
+      // All three work the same way:
+      //   tap = hear it · double-tap = highlight · press & hold = color code
+      //   Show: All | Highlighted | Color Code (+ one line of colors) · 🔊 · Reset
+      // Highlights / colors are saved per quiz AND per list, in this browser.
+      // =========================================================================
+      const MARKS_STORAGE_KEY = "vocab_hub_word_marks_v2" + LANG.storageSuffix;
+      const OLD_MARKS_STORAGE_KEY = "vocab_hub_word_marks_v1" + LANG.storageSuffix;
+      const STAR_STORAGE_KEY = "vocab_hub_starred_v1" + LANG.storageSuffix;
+      const TAP_AUDIO_STORAGE_KEY = "vocab_hub_tap_audio_v1" + LANG.storageSuffix;
 
-        currentWordlistItems = filtered.map(({ item }) => item);
-        wordlistCarousel.innerHTML = "";
-        if (filtered.length === 0) {
-          wordlistCarousel.innerHTML = '<div class="wordlist-page p-4 text-center text-sm" style="color: var(--text-muted);">No matching words.</div>';
-          if (wordlistPageIndicator) wordlistPageIndicator.textContent = "0";
+      // alpha = how strong the row color is (pale colors need a bit more)
+      const MARK_COLORS = [
+        { id: "red", name: "Red", hex: "#ef4444", alpha: 0.3 },
+        { id: "orange", name: "Orange", hex: "#f97316", alpha: 0.3 },
+        { id: "yellow", name: "Yellow", hex: "#facc15", alpha: 0.32 },
+        { id: "green", name: "Green", hex: "#22c55e", alpha: 0.3 },
+        { id: "blue", name: "Blue", hex: "#3b82f6", alpha: 0.3 },
+        { id: "purple", name: "Purple", hex: "#a855f7", alpha: 0.3 },
+        { id: "pink", name: "Pink", hex: "#ec4899", alpha: 0.3 },
+        { id: "lightpink", name: "Light Pink", hex: "#f9a8d4", alpha: 0.42 },
+        { id: "palepink", name: "Pale Pink", hex: "#fde2ef", alpha: 0.62 }
+      ];
+
+      function readJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function writeJson(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      // One-time move of the old marks (Complete Wordlist only) into the new layout
+      (function migrateOldMarks() {
+        try {
+          if (localStorage.getItem(MARKS_STORAGE_KEY)) return;
+          const old = readJson(OLD_MARKS_STORAGE_KEY, null);
+          if (!old) return;
+          const next = {};
+          Object.keys(old).forEach((qid) => { next[qid] = { all: old[qid] }; });
+          writeJson(MARKS_STORAGE_KEY, next);
+        } catch (e) {}
+      })();
+
+      function getSectionMarks(secKey) {
+        if (!selectedQuiz) return {};
+        const all = readJson(MARKS_STORAGE_KEY, {});
+        return (all[selectedQuiz.id] && all[selectedQuiz.id][secKey]) || {};
+      }
+      function saveSectionMarks(secKey, marks) {
+        if (!selectedQuiz) return;
+        const all = readJson(MARKS_STORAGE_KEY, {});
+        const q = all[selectedQuiz.id] || {};
+        if (Object.keys(marks).length) q[secKey] = marks; else delete q[secKey];
+        if (Object.keys(q).length) all[selectedQuiz.id] = q; else delete all[selectedQuiz.id];
+        writeJson(MARKS_STORAGE_KEY, all);
+      }
+      function setWordMark(secKey, k, patch) {
+        const marks = getSectionMarks(secKey);
+        const cur = Object.assign({}, marks[k] || {}, patch);
+        if (!cur.hl) delete cur.hl;
+        if (!cur.color) delete cur.color;
+        if (Object.keys(cur).length) marks[k] = cur; else delete marks[k];
+        saveSectionMarks(secKey, marks);
+        return cur;
+      }
+      function colorById(id) {
+        return MARK_COLORS.find((c) => c.id === id) || null;
+      }
+      function hexToRgba(hex, a) {
+        const n = parseInt(hex.replace("#", ""), 16);
+        return "rgba(" + ((n >> 16) & 255) + ", " + ((n >> 8) & 255) + ", " + (n & 255) + ", " + a + ")";
+      }
+      // Dark themes get softer row tints so the light text stays readable
+      function isDarkTheme() {
+        const v = getComputedStyle(document.documentElement).getPropertyValue("--bg-card").trim();
+        let r = 255, g = 255, b = 255;
+        const hex = v.match(/^#([0-9a-f]{6})$/i);
+        const rgb = v.match(/rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
+        if (hex) { const n = parseInt(hex[1], 16); r = (n >> 16) & 255; g = (n >> 8) & 255; b = n & 255; }
+        else if (rgb) { r = +rgb[1]; g = +rgb[2]; b = +rgb[3]; }
+        return (0.299 * r + 0.587 * g + 0.114 * b) < 110;
+      }
+      // Paints a row: color code (tinted row + stripe), highlight (darker shade + underline), or plain
+      function applyRowMark(row, mark) {
+        const m = mark || {};
+        const base = row.getAttribute("data-base-bg") || "";
+        row.classList.toggle("row-hl", Boolean(m.hl));
+        const c = m.color ? colorById(m.color) : null;
+        if (c) {
+          row.style.backgroundColor = hexToRgba(c.hex, isDarkTheme() ? Math.min(c.alpha, 0.28) : c.alpha);
+          row.style.boxShadow = "inset 5px 0 0 " + c.hex;
+        } else if (m.hl) {
+          row.style.backgroundColor = "color-mix(in srgb, var(--accent) 22%, " + (base || "var(--bg-card)") + ")";
+          row.style.boxShadow = "";
+        } else {
+          row.style.backgroundColor = base;
+          row.style.boxShadow = "";
+        }
+      }
+
+      // ---------- starred words (saved per quiz) ----------
+      function getStars() {
+        if (!selectedQuiz) return [];
+        const all = readJson(STAR_STORAGE_KEY, {});
+        return Array.isArray(all[selectedQuiz.id]) ? all[selectedQuiz.id] : [];
+      }
+      function isStarred(k) {
+        return getStars().some((w) => w.k === k);
+      }
+      function toggleStar(item) {
+        if (!selectedQuiz || !item) return false;
+        const all = readJson(STAR_STORAGE_KEY, {});
+        let list = Array.isArray(all[selectedQuiz.id]) ? all[selectedQuiz.id] : [];
+        const on = !list.some((w) => w.k === item.k);
+        if (on) list.push({ k: item.k, r: item.r, e: item.e });
+        else list = list.filter((w) => w.k !== item.k);
+        if (list.length) all[selectedQuiz.id] = list; else delete all[selectedQuiz.id];
+        writeJson(STAR_STORAGE_KEY, all);
+        return on;
+      }
+
+      // ---------- quiz card: star button ----------
+      const quizStarBtn = document.getElementById("quiz-star-btn");
+      function drawQuizStar() {
+        if (!quizStarBtn) return;
+        const item = deck[currentIndex];
+        const on = Boolean(item && isStarred(item.k));
+        quizStarBtn.classList.toggle("on", on);
+        quizStarBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        quizStarBtn.title = on ? "Starred — tap to remove the star" : "Star this word";
+      }
+      if (quizStarBtn) {
+        quizStarBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (!quizActive) return;
+          const item = deck[currentIndex];
+          if (!item) return;
+          const on = toggleStar(item);
+          drawQuizStar();
+          showToast(on ? "⭐ Starred\nFind it in Starred Words after the quiz" : "Star removed");
+        });
+      }
+
+      // ---------- color picker (press & hold a row) ----------
+      let pickerEl = null;
+      function closeColorPicker() {
+        if (pickerEl) { pickerEl.remove(); pickerEl = null; }
+      }
+      function openColorPicker(row, item, sec) {
+        closeColorPicker();
+        const current = (getSectionMarks(sec.key)[item.k] || {}).color || "";
+        pickerEl = document.createElement("div");
+        pickerEl.className = "color-picker-pop";
+        pickerEl.setAttribute("role", "dialog");
+        pickerEl.setAttribute("aria-label", "Pick a highlighter color");
+        [{ id: "", name: "No color" }].concat(MARK_COLORS).forEach((opt) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "color-dot-btn" + (opt.id ? "" : " none-dot") + (opt.id === current ? " selected" : "");
+          if (opt.id) b.style.backgroundColor = opt.hex;
+          b.title = opt.name;
+          b.setAttribute("aria-label", opt.name);
+          b.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const mark = setWordMark(sec.key, item.k, { color: opt.id });
+            applyRowMark(row, mark);
+            closeColorPicker();
+            showToast(opt.id ? "Color added" : "Color removed");
+            sec.afterMarkChange();
+          });
+          pickerEl.appendChild(b);
+        });
+        document.body.appendChild(pickerEl);
+        const r = row.getBoundingClientRect();
+        const pw = pickerEl.offsetWidth;
+        const ph = pickerEl.offsetHeight;
+        let left = r.left + r.width / 2 - pw / 2;
+        left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
+        let top = r.top - ph - 8;
+        if (top < 8) top = r.bottom + 8;
+        pickerEl.style.left = left + "px";
+        pickerEl.style.top = top + "px";
+      }
+      document.addEventListener("pointerdown", (e) => {
+        if (pickerEl && !pickerEl.contains(e.target)) closeColorPicker();
+      }, true);
+      window.addEventListener("scroll", closeColorPicker, { passive: true });
+
+      // ---------- tap / double-tap / press & hold on a row ----------
+      function attachRowGestures(row, item, sec) {
+        let holdTimer = null;
+        let held = false;
+        let lastTap = 0;
+        let sx = 0;
+        let sy = 0;
+        row.addEventListener("pointerdown", (e) => {
+          held = false;
+          sx = e.clientX;
+          sy = e.clientY;
+          clearTimeout(holdTimer);
+          holdTimer = setTimeout(() => {
+            held = true;
+            lastTap = 0;
+            if (navigator.vibrate) { try { navigator.vibrate(15); } catch (err) {} }
+            openColorPicker(row, item, sec);
+          }, 520);
+        });
+        row.addEventListener("pointermove", (e) => {
+          if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) clearTimeout(holdTimer);
+        });
+        ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => {
+          row.addEventListener(ev, () => clearTimeout(holdTimer));
+        });
+        row.addEventListener("contextmenu", (e) => e.preventDefault());
+        row.addEventListener("click", () => {
+          if (held) { held = false; return; }
+          const now = Date.now();
+          if (now - lastTap < 330) {
+            lastTap = 0;
+            const wasHl = Boolean((getSectionMarks(sec.key)[item.k] || {}).hl);
+            const mark = setWordMark(sec.key, item.k, { hl: !wasHl });
+            applyRowMark(row, mark);
+            showToast(wasHl ? "Highlight removed" : "Highlighted");
+            sec.afterMarkChange();
+            return;
+          }
+          lastTap = now;
+          if (sec.isMuted()) return;
+          stopAllListPlayers();
+          flashPlayingRow(row);
+          speakWordOnce(item.k);
+        });
+      }
+
+      // ---------- Reset sheet ----------
+      let resetSheetEl = null;
+      function closeResetSheet() {
+        if (resetSheetEl) { resetSheetEl.remove(); resetSheetEl = null; }
+      }
+      function openResetSheet(sec) {
+        closeResetSheet();
+        closeColorPicker();
+        const marks = getSectionMarks(sec.key);
+        const vals = Object.keys(marks).map((k) => marks[k]);
+        const hlCount = vals.filter((m) => m.hl).length;
+        const usedColors = MARK_COLORS
+          .map((c) => ({ c: c, n: vals.filter((m) => m.color === c.id).length }))
+          .filter((x) => x.n > 0);
+        const colorCount = usedColors.reduce((a, x) => a + x.n, 0);
+        if (!hlCount && !colorCount) {
+          showToast("Nothing to reset\nNo highlighted or color-coded words in this list yet");
           return;
         }
+        let option = hlCount && colorCount ? "both" : (hlCount ? "hl" : "color");
+        const picked = new Set(usedColors.map((x) => x.c.id));
 
-        const pageSize = 10;
-        const pages = [];
-        for (let i = 0; i < filtered.length; i += pageSize) {
-          pages.push(filtered.slice(i, i + pageSize));
+        resetSheetEl = document.createElement("div");
+        resetSheetEl.className = "sheet-backdrop";
+        resetSheetEl.innerHTML =
+          '<div class="sheet" role="dialog" aria-modal="true" aria-label="Reset marks">' +
+          '<div class="sheet-title">Reset ' + escHtml(sec.title) + '</div>' +
+          '<div class="sheet-sub">Choose what to delete. Words stay in the list.</div>' +
+          '<div class="sheet-label">Delete</div>' +
+          '<div class="reset-opts">' +
+          '<button type="button" class="reset-opt" data-opt="hl"' + (hlCount ? "" : " disabled") + '>Highlighted<br>only<small>' + hlCount + (hlCount === 1 ? ' word' : ' words') + '</small></button>' +
+          '<button type="button" class="reset-opt" data-opt="color"' + (colorCount ? "" : " disabled") + '>Color-coded<br>only<small>' + colorCount + (colorCount === 1 ? ' word' : ' words') + '</small></button>' +
+          '<button type="button" class="reset-opt" data-opt="both"' + (hlCount && colorCount ? "" : " disabled") + '>Both<br>&nbsp;<small>' + (hlCount + colorCount) + ' marks</small></button>' +
+          '</div>' +
+          '<div class="sheet-label">Colors to delete</div>' +
+          '<div class="reset-colors"></div>' +
+          '<div class="sheet-actions">' +
+          '<button type="button" class="sheet-cancel">Cancel</button>' +
+          '<button type="button" class="sheet-delete">Delete</button>' +
+          '</div></div>';
+        document.body.appendChild(resetSheetEl);
+
+        const colorsBox = resetSheetEl.querySelector(".reset-colors");
+        const delBtn = resetSheetEl.querySelector(".sheet-delete");
+        function drawColors() {
+          const useColors = option !== "hl";
+          colorsBox.classList.toggle("off", !useColors || !usedColors.length);
+          if (!usedColors.length) {
+            colorsBox.innerHTML = '<span class="cloud-empty">No color-coded words</span>';
+          } else {
+            const allOn = picked.size === usedColors.length;
+            let html = '<button type="button" class="reset-chip' + (allOn ? " selected" : "") + '" data-chip="all"><span class="tick">' + (allOn ? "✓" : "") + '</span>All colors</button>';
+            usedColors.forEach((x) => {
+              const on = picked.has(x.c.id);
+              html += '<button type="button" class="reset-chip' + (on ? " selected" : "") + '" data-chip="' + x.c.id + '" aria-label="' + x.c.name + ', ' + x.n + ' words" title="' + x.c.name + '">' +
+                '<span class="tick">' + (on ? "✓" : "") + '</span><span class="color-swatch" style="background-color:' + x.c.hex + ';"></span>' + x.n + '</button>';
+            });
+            colorsBox.innerHTML = html;
+          }
+          resetSheetEl.querySelectorAll(".reset-opt").forEach((b) => b.classList.toggle("selected", b.getAttribute("data-opt") === option));
+          const willDelete = (option !== "color" && hlCount > 0) || (option !== "hl" && picked.size > 0);
+          delBtn.disabled = !willDelete;
+        }
+        drawColors();
+
+        resetSheetEl.addEventListener("click", (e) => {
+          if (e.target === resetSheetEl) { closeResetSheet(); return; }
+          const opt = e.target.closest(".reset-opt");
+          if (opt && !opt.disabled) { option = opt.getAttribute("data-opt"); drawColors(); return; }
+          const chip = e.target.closest(".reset-chip");
+          if (chip) {
+            const id = chip.getAttribute("data-chip");
+            if (id === "all") {
+              if (picked.size === usedColors.length) picked.clear();
+              else usedColors.forEach((x) => picked.add(x.c.id));
+            } else if (picked.has(id)) picked.delete(id); else picked.add(id);
+            drawColors();
+          }
+        });
+        resetSheetEl.querySelector(".sheet-cancel").addEventListener("click", closeResetSheet);
+        delBtn.addEventListener("click", () => {
+          const m = getSectionMarks(sec.key);
+          let hlGone = 0;
+          let colorGone = 0;
+          Object.keys(m).forEach((k) => {
+            const cur = m[k];
+            if (option !== "color" && cur.hl) { delete cur.hl; hlGone += 1; }
+            if (option !== "hl" && cur.color && picked.has(cur.color)) { delete cur.color; colorGone += 1; }
+            if (!Object.keys(cur).length) delete m[k];
+          });
+          saveSectionMarks(sec.key, m);
+          closeResetSheet();
+          sec.render(false);
+          const parts = [];
+          if (hlGone) parts.push(hlGone + " highlight" + (hlGone === 1 ? "" : "s"));
+          if (colorGone) parts.push(colorGone + " color" + (colorGone === 1 ? "" : "s"));
+          showToast("Deleted " + (parts.join(" and ") || "nothing"));
+        });
+      }
+
+      // ---------- "?" help panel (one panel, used by every ? button) ----------
+      const HELP_SHOW_MS = 30000;
+      const helpPanel = document.createElement("div");
+      helpPanel.id = "help-panel";
+      helpPanel.setAttribute("role", "dialog");
+      helpPanel.setAttribute("aria-label", "How to use");
+      document.body.appendChild(helpPanel);
+      let helpTimer = null;
+      let helpOwner = null;
+      function helpItem(n, html) {
+        return '<div class="help-item"><span class="help-num">' + n + '</span><div>' + html + '</div></div>';
+      }
+      function colorDotsHtml() {
+        return MARK_COLORS.map((c) =>
+          '<span class="color-swatch" title="' + c.name + '" style="background-color:' + c.hex + ';width:14px;height:14px;margin-right:5px;border:1px solid rgba(0,0,0,0.12);"></span>'
+        ).join("");
+      }
+      const ROM_NAME = LANG.romHeader.replace(".", "");
+      function buildSectionHelp(sec) {
+        let n = 0;
+        const next = () => { n += 1; return n; };
+        return '<div class="help-title">' + escHtml(sec.title) + '</div>' +
+          '<div style="font-size:0.75rem;color:var(--text-secondary);margin-top:2px;">' + sec.helpIntro + '</div>' +
+          '<hr class="help-sep">' +
+          helpItem(next(), '<b>▶ Play all</b><br>Tap ▶ to hear every word shown, one by one.<br>Tap again to <b>stop</b>. Tap after stopping to <b>carry on</b>.<br><b>Double-tap</b> ▶ to start again from the top.') +
+          helpItem(next(), '<b>👆 Tap a word</b><br>Hear it read aloud once.') +
+          helpItem(next(), '<b>👆👆 Double-tap a word</b><br><b>Highlight</b> it (darker shade + underline).<br>Double-tap again to <b>remove</b> it.') +
+          helpItem(next(), '<b>✋ Press and hold a word</b><br>Pick a <b>highlighter color</b>.<br>Pick <b>⊘</b> to remove the color.<br>' + colorDotsHtml()) +
+          '<hr class="help-sep">' +
+          helpItem(next(), '<b>Show</b><br><b>All</b> — every word.<br><b>Highlighted</b> — only highlighted words.<br><b>Color Code</b> — a line of the colors you used. Tap a color to see only those words, or <b>All</b> for every colored word.') +
+          helpItem(next(), '<b>🔊 Sound button</b><br>On at the start. Tap once to <b>mute</b> tap-to-hear, tap again to turn it back on. ▶ Play all still works when muted.') +
+          helpItem(next(), '<b>Reset</b><br>Delete highlights only, colors only, or both. You can choose which colors to delete.') +
+          helpItem(next(), '<b>R ' + ROM_NAME + '</b><br>Show or hide the ' + LANG.romPlural + '.') +
+          (sec.helpExtra ? helpItem(next(), sec.helpExtra) : "") +
+          '<hr class="help-sep">' +
+          '<div style="font-size:0.7rem;color:var(--text-muted);">Highlights and colors are saved for this quiz in this browser. Each list keeps its own. Tap ? again to close.</div>';
+      }
+      function buildQuizHelp() {
+        let n = 0;
+        const next = () => { n += 1; return n; };
+        return '<div class="help-title">How the quiz works</div>' +
+          '<hr class="help-sep">' +
+          helpItem(next(), '<b>Pick the meaning</b><br>Tap <b>Left</b> or <b>Right</b>, or press the <b>←</b> / <b>→</b> arrow keys.<br>Green = right, red = wrong. The next word comes up by itself.') +
+          helpItem(next(), '<b>⭐ Star</b> (top left)<br>Tap to <b>star</b> a word you want to keep. It lights up.<br>Tap again to remove the star.<br>Starred words show up in <b>Starred Words</b> on the results page.') +
+          helpItem(next(), '<b>🔊 Audio</b><br>Tap to change: <b>OFF → x1 → x2 → x3</b>.<br>x1/x2/x3 = how many times each new word is read aloud.') +
+          helpItem(next(), '<b>⟳ Replay</b><br>Hear the current word once more.') +
+          helpItem(next(), '<b>R ' + ROM_NAME + '</b> (top right)<br>Show or hide the ' + LANG.romPlural + ' under the word.') +
+          helpItem(next(), '<b>Finish Early</b><br>End the quiz now. Your results count the words you answered so far.') +
+          helpItem(next(), '<b>Progress</b><br><b>1 / 100</b> = word number · <b>✓</b> right · <b>✕</b> wrong.<br>The bar fills as you go. The quiz ends when the timer runs out or all words are done.') +
+          '<hr class="help-sep">' +
+          '<div style="font-size:0.7rem;color:var(--text-muted);">The timer keeps running while this is open. Tap ? again to close.</div>';
+      }
+      function hideHelp() {
+        helpPanel.classList.remove("show");
+        clearTimeout(helpTimer);
+        if (helpOwner) { helpOwner.classList.remove("open"); helpOwner.setAttribute("aria-expanded", "false"); }
+        helpOwner = null;
+      }
+      function showHelp(btn, html) {
+        if (helpOwner && helpOwner !== btn) { helpOwner.classList.remove("open"); helpOwner.setAttribute("aria-expanded", "false"); }
+        helpPanel.innerHTML = '<button type="button" class="help-close" aria-label="Close">×</button>' + html + '<div class="help-timer"></div>';
+        helpPanel.querySelector(".help-close").addEventListener("click", hideHelp);
+        const bar = helpPanel.querySelector(".help-timer");
+        if (bar && bar.animate) {
+          bar.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: HELP_SHOW_MS, easing: "linear", fill: "forwards" });
+        }
+        helpPanel.classList.add("show");
+        helpOwner = btn;
+        btn.classList.add("open");
+        btn.setAttribute("aria-expanded", "true");
+        clearTimeout(helpTimer);
+        helpTimer = setTimeout(hideHelp, HELP_SHOW_MS);
+      }
+      function wireHelpButton(btnId, getHtml) {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (helpPanel.classList.contains("show") && helpOwner === btn) hideHelp();
+          else showHelp(btn, getHtml());
+        });
+      }
+      wireHelpButton("quiz-help-btn", buildQuizHelp);
+
+      // ---------- the shared word-list section ----------
+      const SPEAKER_ON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
+      const SPEAKER_OFF_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
+      const wordSections = [];
+
+      function createWordSection(cfg) {
+        const sec = {
+          key: cfg.key,
+          title: cfg.title,
+          helpIntro: cfg.helpIntro,
+          helpExtra: cfg.helpExtra || ""
+        };
+        let showMode = "all";      // "all" | "highlighted" | "color"
+        let colorFilter = "all";   // "all" or a color id (Color Code view)
+        let items = [];            // words in the order shown (used by ▶ Play all)
+        const carousel = document.getElementById(cfg.carouselId);
+        const dotsEl = document.getElementById(cfg.dotsId);
+        const indicator = document.getElementById(cfg.indicatorId);
+        const tools = document.getElementById(cfg.toolsId);
+        const player = createListPlayer({
+          buttonId: cfg.playBtnId,
+          containerId: cfg.carouselId,
+          pageSize: cfg.pageSize,
+          getItems: () => items
+        });
+
+        // muted = tap-to-hear off for this list (saved)
+        sec.isMuted = () => Boolean(readJson(TAP_AUDIO_STORAGE_KEY, {})[cfg.key]);
+
+        tools.innerHTML =
+          '<div class="show-strip" role="group" aria-label="Show words">' +
+          '<span class="show-label">Show:</span>' +
+          '<button type="button" class="show-pill active" data-mode="all">All</button>' +
+          '<button type="button" class="show-pill" data-mode="highlighted">Highlighted<span data-count="highlighted"></span></button>' +
+          '<button type="button" class="show-pill" data-mode="color">Color Code<span data-count="color"></span></button>' +
+          '<button type="button" class="sec-audio-btn" data-audio></button>' +
+          '<button type="button" class="show-reset-btn" data-reset title="Delete highlights or colors">Reset</button>' +
+          '</div>' +
+          '<div class="color-cloud hidden" data-cloud role="group" aria-label="Pick a color"></div>';
+        const audioBtn = tools.querySelector("[data-audio]");
+        const cloud = tools.querySelector("[data-cloud]");
+
+        function drawAudio() {
+          const muted = sec.isMuted();
+          audioBtn.classList.toggle("muted", muted);
+          audioBtn.innerHTML = muted ? SPEAKER_OFF_SVG : SPEAKER_ON_SVG;
+          audioBtn.title = muted ? "Tap sound OFF — tap to turn on" : "Tap sound ON — tap to mute";
+          audioBtn.setAttribute("aria-label", audioBtn.title);
+          audioBtn.setAttribute("aria-pressed", muted ? "true" : "false");
+        }
+        audioBtn.addEventListener("click", () => {
+          const all = readJson(TAP_AUDIO_STORAGE_KEY, {});
+          const muted = !all[cfg.key];
+          if (muted) all[cfg.key] = true; else delete all[cfg.key];
+          writeJson(TAP_AUDIO_STORAGE_KEY, all);
+          drawAudio();
+          showToast(muted ? "Tap sound OFF\n▶ Play all still works" : "Tap sound ON");
+        });
+        drawAudio();
+
+        tools.querySelectorAll("[data-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            showMode = btn.getAttribute("data-mode");
+            colorFilter = "all";
+            sec.render(false);
+          });
+        });
+        tools.querySelector("[data-reset]").addEventListener("click", () => openResetSheet(sec));
+        cloud.addEventListener("click", (e) => {
+          const b = e.target.closest("[data-color]");
+          if (!b) return;
+          colorFilter = b.getAttribute("data-color");
+          sec.render(false);
+        });
+        if (cfg.helpBtnId) wireHelpButton(cfg.helpBtnId, () => buildSectionHelp(sec));
+
+        function drawStrip(baseList, marks) {
+          const vals = baseList.map((x) => marks[x.item.k]).filter(Boolean);
+          const hl = vals.filter((m) => m.hl).length;
+          const col = vals.filter((m) => m.color).length;
+          tools.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-mode") === showMode));
+          tools.querySelector('[data-count="highlighted"]').textContent = hl ? " " + hl : "";
+          tools.querySelector('[data-count="color"]').textContent = col ? " " + col : "";
+        }
+        function drawCloud(usedColors) {
+          cloud.classList.toggle("hidden", showMode !== "color");
+          if (showMode !== "color") { cloud.innerHTML = ""; return; }
+          if (!usedColors.length) {
+            cloud.innerHTML = '<span class="cloud-empty">No colors yet — press and hold a word to pick one.</span>';
+            return;
+          }
+          let html = '<button type="button" class="cloud-all' + (colorFilter === "all" ? " selected" : "") + '" data-color="all">All</button>';
+          usedColors.forEach((c) => {
+            html += '<button type="button" class="cloud-dot' + (colorFilter === c.id ? " selected" : "") + '" data-color="' + c.id + '" style="background-color:' + c.hex + ';" title="' + c.name + '" aria-label="' + c.name + '"></button>';
+          });
+          cloud.innerHTML = html;
         }
 
-        pages.forEach((group, pIdx) => {
-          const pageEl = document.createElement("div");
-          pageEl.className = "wordlist-page";
-          const startNum = pIdx * pageSize + 1;
-          const endNum = Math.min(filtered.length, (pIdx + 1) * pageSize);
+        sec.afterMarkChange = () => {
+          // a word that no longer fits the current view leaves it
+          if (showMode === "all") {
+            drawStrip(cfg.getItems(), getSectionMarks(cfg.key));
+          } else {
+            sec.render(true);
+          }
+        };
+        sec.resetView = () => { showMode = "all"; colorFilter = "all"; player.stop(true); };
+        sec.stop = () => player.stop(true);
 
-          let rowsHtml = "";
-          group.forEach(({ item, idx }, gIdx) => {
-            const listPos = pIdx * pageSize + gIdx;
-            rowsHtml +=
-              '<tr class="tap-word" data-list-pos="' + listPos + '" title="Tap to hear" style="border-bottom: 1px solid var(--border-subtle);">' +
-              '<td class="py-2 pr-1 font-mono-timer text-[11px]" style="color: var(--text-muted);">' + (idx + 1) + '</td>' +
-              '<td class="py-2 px-1.5 font-ko font-bold text-sm sm:text-base leading-snug" style="color: var(--text-primary);">' + item.k + '</td>' +
-              (romVisible ? '<td class="py-2 px-1.5 text-xs sm:text-sm leading-snug" style="color: var(--text-secondary);">' + romWrapHtml(item.r) + '</td>' : '') +
-              '<td class="py-2 pl-1.5 text-xs sm:text-sm font-medium leading-snug" style="color: var(--text-primary);">' + item.e + '</td>' +
-              '</tr>';
+        sec.render = (keepPlayPosition) => {
+          if (!selectedQuiz || !carousel) return;
+          player.stop(!keepPlayPosition);
+          closeColorPicker();
+          const marks = getSectionMarks(cfg.key);
+          const baseList = cfg.getItems(); // [{item, idx}]
+          if (cfg.onCount) cfg.onCount(baseList.length);
+          drawStrip(baseList, marks);
+
+          const usedColors = MARK_COLORS.filter((c) => baseList.some((x) => marks[x.item.k] && marks[x.item.k].color === c.id));
+          if (colorFilter !== "all" && !usedColors.some((c) => c.id === colorFilter)) colorFilter = "all";
+          drawCloud(usedColors);
+
+          let list = baseList;
+          let emptyHtml = cfg.emptyAll();
+          if (showMode === "highlighted") {
+            list = baseList.filter((x) => marks[x.item.k] && marks[x.item.k].hl);
+            emptyHtml = "No highlighted words here.<br>Double-tap a word to highlight it.";
+          } else if (showMode === "color") {
+            list = [];
+            usedColors.forEach((c) => {
+              if (colorFilter !== "all" && colorFilter !== c.id) return;
+              baseList.forEach((x) => { if (marks[x.item.k] && marks[x.item.k].color === c.id) list.push(x); });
+            });
+            emptyHtml = "No color-coded words here.<br>Press and hold a word to pick a color.";
+          }
+          if (baseList.length === 0) emptyHtml = cfg.emptyAll();
+
+          items = list.map((x) => x.item);
+          carousel.innerHTML = "";
+          if (dotsEl) dotsEl.innerHTML = "";
+          if (!list.length) {
+            carousel.innerHTML = cfg.emptyWrap(emptyHtml, baseList.length === 0);
+            if (indicator) indicator.textContent = "0";
+            carousel.onscroll = null;
+            return;
+          }
+
+          const total = list.length;
+          const pages = [];
+          for (let i = 0; i < list.length; i += cfg.pageSize) pages.push(list.slice(i, i + cfg.pageSize));
+          let pos = 0;
+          pages.forEach((page) => {
+            const startNum = pos + 1;
+            const rows = page.map((x) => ({ item: x.item, idx: x.idx, pos: pos++ }));
+            const pageEl = document.createElement("div");
+            pageEl.className = "wordlist-page";
+            pageEl.innerHTML = cfg.pageHtml(rows) +
+              '<div class="text-[11px] font-semibold pt-2 text-right" style="color: var(--text-muted);">' +
+              cfg.metaWord + ' ' + startNum + '–' + pos + ' of ' + total + ' (swipe left/right)</div>';
+            pageEl.querySelectorAll("[data-list-pos]").forEach((row) => {
+              const it = items[Number(row.getAttribute("data-list-pos"))];
+              if (!it) return;
+              applyRowMark(row, marks[it.k]);
+              attachRowGestures(row, it, sec);
+            });
+            carousel.appendChild(pageEl);
           });
 
+          function setActive(cur) {
+            if (dotsEl) {
+              dotsEl.querySelectorAll(".wordlist-dot").forEach((d, i) => {
+                d.classList.toggle("active", i === cur);
+                d.setAttribute("aria-selected", i === cur ? "true" : "false");
+              });
+            }
+            if (indicator) {
+              const s = cur * cfg.pageSize + 1;
+              const e = Math.min(total, (cur + 1) * cfg.pageSize);
+              indicator.textContent = s + "–" + e + " / " + total;
+            }
+          }
+          if (dotsEl) {
+            pages.forEach((_, i) => {
+              const dot = document.createElement("button");
+              dot.type = "button";
+              dot.className = "wordlist-dot" + (i === 0 ? " active" : "");
+              dot.setAttribute("role", "tab");
+              dot.setAttribute("aria-label", cfg.title + " page " + (i + 1));
+              dot.addEventListener("click", () => {
+                carousel.scrollTo({ left: i * carousel.clientWidth, behavior: "smooth" });
+              });
+              dotsEl.appendChild(dot);
+            });
+          }
+          setActive(0);
+          carousel.scrollLeft = 0;
+          carousel.onscroll = () => {
+            closeColorPicker();
+            const w = carousel.clientWidth || 1;
+            setActive(Math.max(0, Math.min(pages.length - 1, Math.round(carousel.scrollLeft / w))));
+          };
+        };
+
+        wordSections.push(sec);
+        return sec;
+      }
+
+      function renderAllSections(keepPlayPosition) {
+        wordSections.forEach((sec) => sec.render(keepPlayPosition));
+      }
+
+      // Font size for the word: latin languages 1rem, special scripts (Korean etc.) 3pt bigger
+      const IS_LATIN = LANG.script === "latin";
+      const WORD_WRAP_CLASS = IS_LATIN ? "wrap-words" : "wrap-any";
+      const WORD_SIZE = IS_LATIN ? "1rem" : "calc(1rem + 3pt)";
+      function stackRowsHtml(rowsHtml) {
+        return '<div class="flex flex-col gap-1.5">' + rowsHtml + '</div>';
+      }
+      function emptyBox(html) {
+        return '<div class="wordlist-page p-4 text-center text-sm" style="color: var(--text-muted);">' + html + '</div>';
+      }
+
+      // 1) Incorrect Words — the word follows the theme's text colour (readable on dark themes)
+      const wrongSection = createWordSection({
+        key: "wrong",
+        title: "Incorrect Words",
+        helpIntro: "Words you got wrong in this round.",
+        helpExtra: "<b>Colors in each box</b><br>Green ✓ = the correct meaning.<br>Red crossed-out = the meaning you picked.",
+        carouselId: "wrong-words-carousel",
+        dotsId: "wrong-words-dots",
+        indicatorId: "wrong-page-indicator",
+        playBtnId: "wrong-play-all-btn",
+        helpBtnId: "wrong-help-btn",
+        toolsId: "wrong-tools",
+        pageSize: 5,
+        metaWord: "Incorrect",
+        getItems: () => wrongHistory.map((item, idx) => ({ item, idx })),
+        emptyAll: () => "🎉 Amazing! Zero incorrect words!",
+        emptyWrap: (html, noneAtAll) => noneAtAll
+          ? '<div class="wordlist-page rounded-2xl p-4 text-center font-semibold" style="background-color: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text);">' + html + '</div>'
+          : emptyBox(html),
+        pageHtml: (rows) => stackRowsHtml(rows.map(({ item, pos }) =>
+          '<div class="tap-word wrong-row rounded-xl px-3 py-2 min-w-0" data-list-pos="' + pos + '" data-base-bg="var(--error-bg)" title="Tap to hear · double-tap to highlight · hold for colors" style="border: 1.5px solid var(--error-border);">' +
+          '<div class="flex flex-col items-start text-left min-w-0">' +
+          '<span class="mark-word font-ko font-bold leading-snug w-full ' + WORD_WRAP_CLASS + '" style="color: var(--text-primary); font-size: ' + WORD_SIZE + ';">' + escHtml(item.k) + '</span>' +
+          '<span class="rom-text wrap-any leading-snug w-full" style="color: var(--text-secondary); font-size: calc(10px + 3pt);">' + romWrapHtml(item.r) + '</span>' +
+          '</div>' +
+          '<div class="flex flex-col items-end text-right gap-1 min-w-0">' +
+          '<span class="text-xs font-semibold wrap-any leading-snug" style="color: var(--success-border);">✓ ' + escHtml(item.e) + '</span>' +
+          (item.tapped
+            ? '<span class="text-xs font-semibold text-red-500 line-through wrap-any leading-snug">' + escHtml(item.tapped) + '</span>'
+            : '<span class="text-[10px] leading-snug" style="color: var(--text-muted);">(not saved)</span>') +
+          '</div></div>'
+        ).join(""))
+      });
+
+      // 2) Complete Wordlist (search box filters it)
+      const wordlistSection = createWordSection({
+        key: "all",
+        title: "Complete Wordlist",
+        helpIntro: "Every word in this quiz. Type in the search box to filter.",
+        carouselId: "wordlist-carousel",
+        dotsId: "wordlist-dots",
+        indicatorId: "wordlist-page-indicator",
+        playBtnId: "wordlist-play-all-btn",
+        helpBtnId: "wordlist-help-btn",
+        toolsId: "wordlist-tools",
+        pageSize: 10,
+        metaWord: "Words",
+        getItems: () => {
+          if (!selectedQuiz) return [];
+          const q = (wordlistSearch && wordlistSearch.value ? wordlistSearch.value : "").trim().toLowerCase();
+          return selectedQuiz.words
+            .map((item, idx) => ({ item, idx }))
+            .filter(({ item }) => !q ||
+              item.k.toLowerCase().includes(q) ||
+              item.r.toLowerCase().includes(q) ||
+              item.e.toLowerCase().includes(q));
+        },
+        emptyAll: () => "No matching words.",
+        emptyWrap: (html) => emptyBox(html),
+        pageHtml: (rows) => {
           const colsHtml = romVisible
             ? '<col style="width: 9%;"><col style="width: 29%;"><col style="width: 29%;"><col style="width: 33%;">'
             : '<col style="width: 9%;"><col style="width: 45.5%;"><col style="width: 45.5%;">';
-          pageEl.innerHTML =
-            '<table class="wordlist-table text-left text-sm">' +
+          let body = "";
+          rows.forEach(({ item, idx, pos }) => {
+            body +=
+              '<tr class="tap-word" data-list-pos="' + pos + '" title="Tap to hear · double-tap to highlight · hold for colors" style="border-bottom: 1px solid var(--border-subtle);">' +
+              '<td class="py-2 pr-1 pl-1.5 font-mono-timer text-[11px]" style="color: var(--text-muted);">' + (idx + 1) + '</td>' +
+              '<td class="mark-word py-2 px-1.5 font-ko font-bold text-sm sm:text-base leading-snug" style="color: var(--text-primary);">' + escHtml(item.k) + '</td>' +
+              (romVisible ? '<td class="py-2 px-1.5 text-xs sm:text-sm leading-snug" style="color: var(--text-secondary);">' + romWrapHtml(item.r) + '</td>' : '') +
+              '<td class="py-2 pl-1.5 pr-1 text-xs sm:text-sm font-medium leading-snug" style="color: var(--text-primary);">' + escHtml(item.e) + '</td>' +
+              '</tr>';
+          });
+          return '<table class="wordlist-table text-left text-sm">' +
             '<colgroup>' + colsHtml + '</colgroup>' +
             '<thead><tr class="text-[10px] sm:text-xs uppercase tracking-wide" style="color: var(--text-secondary); border-bottom: 1px solid var(--border-subtle);">' +
-            '<th class="py-2 pr-1 font-semibold">#</th>' +
+            '<th class="py-2 pr-1 pl-1.5 font-semibold">#</th>' +
             '<th class="py-2 px-1.5 font-semibold">' + LANG.name + '</th>' +
             (romVisible ? '<th class="py-2 px-1.5 font-semibold">' + LANG.romHeader + '</th>' : '') +
             '<th class="py-2 pl-1.5 font-semibold">Meaning</th>' +
-            '</tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
-            '<div class="text-[11px] font-semibold pt-2 text-right" style="color: var(--text-muted);">Words ' + startNum + '–' + endNum + ' of ' + filtered.length + ' (swipe left/right)</div>';
-          pageEl.querySelectorAll("[data-list-pos]").forEach((tr) => {
-            tr.addEventListener("click", () => {
-              const pos = Number(tr.getAttribute("data-list-pos"));
-              const it = currentWordlistItems[pos];
-              if (!it) return;
-              stopAllListPlayers();
-              flashPlayingRow(tr);
-              speakWordOnce(it.k);
-            });
-          });
-          wordlistCarousel.appendChild(pageEl);
-        });
+            '</tr></thead><tbody>' + body + '</tbody></table>';
+        }
+      });
 
-        const dotsEl = document.getElementById("wordlist-dots");
-        function setActiveDot(idx) {
-          if (!dotsEl) return;
-          dotsEl.querySelectorAll(".wordlist-dot").forEach((d, i) => {
-            d.classList.toggle("active", i === idx);
-            d.setAttribute("aria-selected", i === idx ? "true" : "false");
-          });
-        }
-        if (dotsEl) {
-          dotsEl.innerHTML = "";
-          pages.forEach((_, i) => {
-            const dot = document.createElement("button");
-            dot.type = "button";
-            dot.className = "wordlist-dot" + (i === 0 ? " active" : "");
-            dot.setAttribute("role", "tab");
-            dot.setAttribute("aria-label", "Wordlist page " + (i + 1));
-            dot.setAttribute("aria-selected", i === 0 ? "true" : "false");
-            dot.addEventListener("click", () => {
-              wordlistCarousel.scrollTo({ left: i * wordlistCarousel.clientWidth, behavior: "smooth" });
-            });
-            dotsEl.appendChild(dot);
-          });
-        }
-        if (wordlistPageIndicator) {
-          wordlistPageIndicator.textContent = "1–" + Math.min(pageSize, filtered.length) + " / " + filtered.length;
-        }
-        wordlistCarousel.scrollLeft = 0;
-        wordlistCarousel.onscroll = () => {
-          const w = wordlistCarousel.clientWidth || 1;
-          const cur = Math.max(0, Math.min(pages.length - 1, Math.round(wordlistCarousel.scrollLeft / w)));
-          setActiveDot(cur);
-          const g = pages[cur] || pages[0];
-          if (g && wordlistPageIndicator) {
-            const sNum = cur * pageSize + 1;
-            const eNum = Math.min(filtered.length, (cur + 1) * pageSize);
-            wordlistPageIndicator.textContent = sNum + "–" + eNum + " / " + filtered.length;
-          }
-        };
-      }
+      // 3) Starred Words — word + sound guide on the left, meaning on the right (same size)
+      const starCountBadge = document.getElementById("star-count-badge");
+      const starSection = createWordSection({
+        key: "star",
+        title: "Starred Words",
+        helpIntro: "Words you starred with ⭐ during the quiz. They stay here for this quiz until you un-star them.",
+        helpExtra: "<b>⭐ Starring</b><br>During the quiz, tap ⭐ at the top left of the word box.<br>Tap it again on that word to remove the star.",
+        carouselId: "star-words-carousel",
+        dotsId: "star-words-dots",
+        indicatorId: "star-page-indicator",
+        playBtnId: "star-play-all-btn",
+        helpBtnId: "star-help-btn",
+        toolsId: "star-tools",
+        pageSize: 5,
+        metaWord: "Starred",
+        onCount: (n) => { if (starCountBadge) starCountBadge.textContent = n; },
+        getItems: () => getStars().map((item, idx) => ({ item, idx })),
+        emptyAll: () => "No starred words yet.<br>Tap ⭐ on the word box during the quiz to star a word.",
+        emptyWrap: (html) => emptyBox(html),
+        pageHtml: (rows) => stackRowsHtml(rows.map(({ item, pos }) =>
+          '<div class="tap-word star-row rounded-xl px-3 py-2 min-w-0" data-list-pos="' + pos + '" data-base-bg="var(--bg-elevated)" title="Tap to hear · double-tap to highlight · hold for colors" style="border: 1px solid var(--border-subtle);">' +
+          '<div class="flex flex-col items-start text-left min-w-0">' +
+          '<span class="mark-word font-ko font-bold leading-snug w-full ' + WORD_WRAP_CLASS + '" style="color: var(--text-primary); font-size: 0.95rem;">' + escHtml(item.k) + '</span>' +
+          '<span class="rom-text wrap-any leading-snug w-full" style="color: var(--text-secondary); font-size: 0.78rem;">' + romWrapHtml(item.r) + '</span>' +
+          '</div>' +
+          '<div class="text-left font-semibold leading-snug min-w-0 wrap-words" style="color: var(--text-secondary); font-size: 0.95rem;">' + escHtml(item.e) + '</div>' +
+          '</div>'
+        ).join(""))
+      });
 
       function endQuiz(timedOut) {
         stopTTS();
@@ -3556,106 +4833,11 @@
             retryWrongBtn.classList.add("hidden");
           }
         }
-        if (wrongPlayer) wrongPlayer.stop(true);
-        const wrongCarousel = document.getElementById("wrong-words-carousel");
-        const wrongDots = document.getElementById("wrong-words-dots");
-        const wrongIndicator = document.getElementById("wrong-page-indicator");
-        if (wrongCarousel) wrongCarousel.innerHTML = "";
-        if (wrongDots) wrongDots.innerHTML = "";
-
-        if (wrongHistory.length === 0) {
-          if (wrongIndicator) wrongIndicator.textContent = "0";
-          if (wrongCarousel) {
-            wrongCarousel.innerHTML =
-              '<div class="wordlist-page rounded-2xl p-4 text-center font-semibold" style="background-color: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text);">🎉 Amazing! Zero incorrect words!</div>';
-          }
-        } else if (wrongCarousel) {
-          const perSlide = 5;
-          const slides = [];
-          for (let i = 0; i < wrongHistory.length; i += perSlide) {
-            slides.push(wrongHistory.slice(i, i + perSlide));
-          }
-          slides.forEach((group, sIdx) => {
-            const pageEl = document.createElement("div");
-            pageEl.className = "wordlist-page flex flex-col gap-2";
-            const stack = document.createElement("div");
-            stack.className = "flex flex-col gap-1.5";
-            group.forEach((item) => {
-              const row = document.createElement("div");
-              const listPos = sIdx * perSlide + group.indexOf(item);
-              row.className = "tap-word grid grid-cols-3 items-start gap-2 rounded-xl px-3 py-2 min-w-0";
-              row.setAttribute("data-list-pos", String(listPos));
-              row.title = "Tap to hear";
-              row.addEventListener("click", () => {
-                stopAllListPlayers();
-                flashPlayingRow(row);
-                speakWordOnce(item.k);
-              });
-              row.style.backgroundColor = "var(--error-bg)";
-              row.style.border = "1.5px solid var(--error-border)";
-              row.innerHTML =
-                (item.tapped
-                  ? '<span class="text-xs font-semibold text-red-500 line-through wrap-any leading-snug text-left min-w-0">' + item.tapped + '</span>'
-                  : '<span class="text-[10px] leading-snug text-left min-w-0" style="color: var(--text-muted);">(not saved)</span>') +
-                '<div class="flex flex-col items-center text-center min-w-0">' +
-                '<span class="font-ko font-bold wrap-any leading-snug w-full" style="color: #000000; font-size: calc(1rem + 3pt);">' + item.k + '</span>' +
-                '<span class="rom-text wrap-any leading-snug w-full" style="color: var(--text-secondary); font-size: calc(10px + 3pt);">' + romWrapHtml(item.r) + '</span>' +
-                '</div>' +
-                '<span class="text-xs font-semibold wrap-any leading-snug text-right min-w-0" style="color: var(--success-border);">✓ ' + item.e + '</span>';
-              stack.appendChild(row);
-            });
-            pageEl.appendChild(stack);
-            const startN = sIdx * perSlide + 1;
-            const endN = Math.min(wrongHistory.length, (sIdx + 1) * perSlide);
-            const meta = document.createElement("div");
-            meta.className = "text-[11px] font-semibold text-right";
-            meta.style.color = "var(--text-muted)";
-            meta.textContent = "Incorrect " + startN + "–" + endN + " of " + wrongHistory.length + " (swipe left/right)";
-            pageEl.appendChild(meta);
-            wrongCarousel.appendChild(pageEl);
-          });
-
-          function setWrongDot(idx) {
-            if (!wrongDots) return;
-            wrongDots.querySelectorAll(".wordlist-dot").forEach((d, i) => {
-              d.classList.toggle("active", i === idx);
-              d.setAttribute("aria-selected", i === idx ? "true" : "false");
-            });
-          }
-          if (wrongDots) {
-            slides.forEach((_, i) => {
-              const dot = document.createElement("button");
-              dot.type = "button";
-              dot.className = "wordlist-dot" + (i === 0 ? " active" : "");
-              dot.setAttribute("role", "tab");
-              dot.setAttribute("aria-label", "Incorrect words page " + (i + 1));
-              dot.setAttribute("aria-selected", i === 0 ? "true" : "false");
-              dot.addEventListener("click", () => {
-                wrongCarousel.scrollTo({ left: i * wrongCarousel.clientWidth, behavior: "smooth" });
-              });
-              wrongDots.appendChild(dot);
-            });
-          }
-          if (wrongIndicator) {
-            wrongIndicator.textContent = "1–" + Math.min(perSlide, wrongHistory.length) + " / " + wrongHistory.length;
-          }
-          wrongCarousel.scrollLeft = 0;
-          wrongCarousel.onscroll = () => {
-            const w = wrongCarousel.clientWidth || 1;
-            const cur = Math.max(0, Math.min(slides.length - 1, Math.round(wrongCarousel.scrollLeft / w)));
-            setWrongDot(cur);
-            if (wrongIndicator) {
-              const sNum = cur * perSlide + 1;
-              const eNum = Math.min(wrongHistory.length, (cur + 1) * perSlide);
-              wrongIndicator.textContent = sNum + "–" + eNum + " / " + wrongHistory.length;
-            }
-          };
-        }
-
-        wordlistTitle.textContent = "Complete Wordlist (All " + selectedQuiz.words.length + " Words)";
+        wordlistTitle.textContent = "Complete Wordlist";
         wordlistSearch.value = "";
         if (wordlistSearchClear) wordlistSearchClear.classList.add("hidden");
-        renderWordlist("");
+        wordSections.forEach((sec) => sec.resetView());
+        renderAllSections(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
@@ -3712,13 +4894,13 @@
       const wordlistSearchClear = document.getElementById("wordlist-search-clear");
       wordlistSearch.addEventListener("input", (e) => {
         if (wordlistSearchClear) wordlistSearchClear.classList.toggle("hidden", !e.target.value);
-        renderWordlist(e.target.value, false);
+        wordlistSection.render(false);
       });
       if (wordlistSearchClear) {
         wordlistSearchClear.addEventListener("click", () => {
           wordlistSearch.value = "";
           wordlistSearchClear.classList.add("hidden");
-          renderWordlist("");
+          wordlistSection.render(false);
           wordlistSearch.focus();
         });
       }
