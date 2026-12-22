@@ -591,6 +591,52 @@
       --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.4);
     }
 
+    /* Petal — very pale, sweet pink */
+    [data-theme="petal"] {
+      --bg-main: #FFF6F9;
+      --bg-card: #FFFCFD;
+      --bg-elevated: #FDEAF1;
+      --bg-pill: #FADDE8;
+      --border-subtle: #F4D2DF;
+      --text-primary: #4A2B38;
+      --text-secondary: #7A5666;
+      --text-muted: #A38291;
+      --accent: #D9819F;
+      --accent-hover: #C66A8A;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(217, 129, 159, 0.18);
+      --success-bg: rgba(34, 197, 94, 0.13);
+      --success-border: #22b573;
+      --success-text: #166534;
+      --error-bg: rgba(239, 68, 68, 0.12);
+      --error-border: #e55353;
+      --error-text: #991b1b;
+      --shadow-card: 0 10px 28px rgba(217, 129, 159, 0.1);
+    }
+
+    /* Candy — soft bubblegum pink */
+    [data-theme="candy"] {
+      --bg-main: #FBE3ED;
+      --bg-card: #FFF1F6;
+      --bg-elevated: #F7D2E1;
+      --bg-pill: #F2C0D5;
+      --border-subtle: #ECB5CB;
+      --text-primary: #4B1F33;
+      --text-secondary: #7B3E59;
+      --text-muted: #A26A83;
+      --accent: #DB5289;
+      --accent-hover: #C53E74;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(219, 82, 137, 0.2);
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --success-border: #22b573;
+      --success-text: #166534;
+      --error-bg: rgba(239, 68, 68, 0.13);
+      --error-border: #e04848;
+      --error-text: #991b1b;
+      --shadow-card: 0 10px 28px rgba(219, 82, 137, 0.14);
+    }
+
     /* =========================================================================
        2. BASE LAYOUT & COMPONENTS
     ========================================================================= */
@@ -1676,6 +1722,21 @@
       background-color: #ef4444;
       transform: translateX(-50%) rotate(45deg);
     }
+    .color-dot-btn.delete-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 4px;
+      background-color: var(--bg-elevated);
+      border-color: #ef4444;
+      color: #ef4444;
+    }
+    .start-help-btn {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      z-index: 3;
+    }
     .color-swatch {
       display: inline-block;
       width: 12px;
@@ -2154,6 +2215,12 @@
         <button type="button" class="theme-pill" data-set-theme="midnight">
           <span class="theme-dot" style="background: #1C2431;"></span> Midnight
         </button>
+        <button type="button" class="theme-pill" data-set-theme="petal">
+          <span class="theme-dot" style="background: #FBE1EB;"></span> Petal
+        </button>
+        <button type="button" class="theme-pill" data-set-theme="candy">
+          <span class="theme-dot" style="background: #F2A9C7;"></span> Candy
+        </button>
       </nav>
 
       <!-- Active Quiz Top Bar (shown when inside a quiz) -->
@@ -2302,7 +2369,7 @@
     ======================================================================= -->
     <section id="start-screen" class="hidden flex-col items-center">
       <div class="app-card w-full max-w-md p-7 sm:p-10 flex flex-col items-center text-center gap-5" style="position: relative; padding-top: 40px;">
-        <button type="button" class="rom-toggle-btn" data-rom-toggle title="Show or hide romanization" aria-label="Show or hide romanization"><span class="rom-r">R</span><span class="rom-word">Rom</span></button>
+        <button id="start-help-btn" type="button" class="help-btn start-help-btn" title="How to play" aria-label="How to play" aria-expanded="false">?</button>
         <div id="start-quiz-icon" class="text-5xl">🍜</div>
         <div>
           <h2 id="start-quiz-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight" style="color: var(--text-primary);">
@@ -2318,9 +2385,6 @@
           10:00
         </div>
 
-        <p class="text-sm sm:text-base leading-relaxed max-w-xs" style="color: var(--text-secondary);">
-          Tap the matching English meaning on the Left or Right for each <span class="lang-name">Korean</span> word. The 10-minute timer starts only when you click Start Quiz.
-        </p>
 
         <div class="start-btn-stack">
           <button id="start-btn" type="button" class="btn-primary">
@@ -2574,7 +2638,7 @@
       const PROGRESS_STORAGE_KEY = "vocab_hub_progress_v1" + LANG.storageSuffix;
       const STREAK_STORAGE_KEY = "vocab_hub_streak_v1" + LANG.storageSuffix;
       const ACTIVE_DAYS_STORAGE_KEY = "vocab_hub_active_days_v1" + LANG.storageSuffix;
-      const VALID_THEMES = ["dark", "light", "peach", "mint", "lavender", "sky", "rose", "butter", "sage", "coral", "sand", "mist", "plum", "olive", "terracotta", "slate", "periwinkle", "dove", "seafoam", "blush", "denim", "mauve", "honey", "midnight"];
+      const VALID_THEMES = ["dark", "light", "peach", "mint", "lavender", "sky", "rose", "butter", "sage", "coral", "sand", "mist", "plum", "olive", "terracotta", "slate", "periwinkle", "dove", "seafoam", "blush", "denim", "mauve", "honey", "midnight", "petal", "candy"];
 
       // Ads are run by ads/ads.js (loaded at the bottom of this file)
 
@@ -4026,9 +4090,7 @@
         { id: "green", name: "Green", hex: "#22c55e", alpha: 0.3 },
         { id: "blue", name: "Blue", hex: "#3b82f6", alpha: 0.3 },
         { id: "purple", name: "Purple", hex: "#a855f7", alpha: 0.3 },
-        { id: "pink", name: "Pink", hex: "#ec4899", alpha: 0.3 },
-        { id: "lightpink", name: "Light Pink", hex: "#f9a8d4", alpha: 0.42 },
-        { id: "palepink", name: "Pale Pink", hex: "#fde2ef", alpha: 0.62 }
+        { id: "pink", name: "Pink", hex: "#ec4899", alpha: 0.3 }
       ];
 
       function readJson(key, fallback) {
@@ -4184,6 +4246,21 @@
           });
           pickerEl.appendChild(b);
         });
+        if (sec.onDeleteWord) {
+          // Starred Words only: last button takes the word off the list
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "color-dot-btn delete-dot";
+          del.title = "Remove from Starred Words";
+          del.setAttribute("aria-label", "Remove from Starred Words");
+          del.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
+          del.addEventListener("click", (e) => {
+            e.stopPropagation();
+            closeColorPicker();
+            sec.onDeleteWord(item);
+          });
+          pickerEl.appendChild(del);
+        }
         document.body.appendChild(pickerEl);
         const r = row.getBoundingClientRect();
         const pw = pickerEl.offsetWidth;
@@ -4373,7 +4450,7 @@
           helpItem(next(), '<b>▶ Play all</b><br>Tap ▶ to hear every word shown, one by one.<br>Tap again to <b>stop</b>. Tap after stopping to <b>carry on</b>.<br><b>Double-tap</b> ▶ to start again from the top.') +
           helpItem(next(), '<b>👆 Tap a word</b><br>Hear it read aloud once.') +
           helpItem(next(), '<b>👆👆 Double-tap a word</b><br><b>Highlight</b> it (darker shade + underline).<br>Double-tap again to <b>remove</b> it.') +
-          helpItem(next(), '<b>✋ Press and hold a word</b><br>Pick a <b>highlighter color</b>.<br>Pick <b>⊘</b> to remove the color.<br>' + colorDotsHtml()) +
+          helpItem(next(), '<b>✋ Press and hold a word</b><br>Pick a <b>highlighter color</b>.<br>Pick <b>⊘</b> to remove the color.' + (sec.onDeleteWord ? '<br>Red bin = remove the word from this list.' : '') + '<br>' + colorDotsHtml()) +
           '<hr class="help-sep">' +
           helpItem(next(), '<b>Show</b><br><b>All</b> — every word.<br><b>Highlighted</b> — only highlighted words.<br><b>Color Code</b> — a line of the colors you used. Tap a color to see only those words, or <b>All</b> for every colored word.') +
           helpItem(next(), '<b>🔊 Sound button</b><br>On at the start. Tap once to <b>mute</b> tap-to-hear, tap again to turn it back on. ▶ Play all still works when muted.') +
@@ -4429,6 +4506,21 @@
         });
       }
       wireHelpButton("quiz-help-btn", buildQuizHelp);
+      function buildStartHelp() {
+        let n = 0;
+        const next = () => { n += 1; return n; };
+        return '<div class="help-title">How to play</div>' +
+          '<hr class="help-sep">' +
+          helpItem(next(), '<b>The game</b><br>You see a ' + LANG.name + ' word. Tap the matching English meaning on the <b>Left</b> or <b>Right</b>, or press the <b>←</b> / <b>→</b> arrow keys.') +
+          helpItem(next(), '<b>⏱ 10 minutes</b><br>The timer starts only when you tap <b>Start Quiz</b>.') +
+          helpItem(next(), '<b>Start Quiz</b><br>Play all the words in this quiz, in a random order.') +
+          helpItem(next(), '<b>Retry Incorrect</b> (after you play)<br>Play again with only the words you got wrong last time.') +
+          helpItem(next(), '<b>Review Previous Quiz Results</b> (after you play)<br>See your last results, wrong words and wordlists without playing.') +
+          helpItem(next(), '<b>In the quiz</b><br>⭐ star words to keep · 🔊 audio OFF/x1/x2/x3 · ⟳ replay · R show/hide ' + LANG.romPlural + ' · Finish Early.<br>Tap <b>?</b> on the quiz page for more.') +
+          '<hr class="help-sep">' +
+          '<div style="font-size:0.7rem;color:var(--text-muted);">Tap ? again to close.</div>';
+      }
+      wireHelpButton("start-help-btn", buildStartHelp);
 
       // ---------- the shared word-list section ----------
       const SPEAKER_ON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
@@ -4439,6 +4531,7 @@
         const sec = {
           key: cfg.key,
           title: cfg.title,
+          onDeleteWord: cfg.onDeleteWord || null,
           helpIntro: cfg.helpIntro,
           helpExtra: cfg.helpExtra || ""
         };
@@ -4648,6 +4741,15 @@
       function stackRowsHtml(rowsHtml) {
         return '<div class="flex flex-col gap-1.5">' + rowsHtml + '</div>';
       }
+      function starStyleRow(item, pos) {
+        return '<div class="tap-word star-row rounded-xl px-3 py-2 min-w-0" data-list-pos="' + pos + '" data-base-bg="var(--bg-elevated)" title="Tap to hear · double-tap to highlight · hold for colors" style="border: 1px solid var(--border-subtle);">' +
+          '<div class="flex flex-col items-start text-left min-w-0">' +
+          '<span class="mark-word font-ko font-bold leading-snug w-full ' + WORD_WRAP_CLASS + '" style="color: var(--text-primary); font-size: 0.95rem;">' + escHtml(item.k) + '</span>' +
+          '<span class="rom-text wrap-any leading-snug w-full" style="color: var(--text-secondary); font-size: 0.78rem;">' + romWrapHtml(item.r) + '</span>' +
+          '</div>' +
+          '<div class="text-left font-semibold leading-snug min-w-0 wrap-words" style="color: var(--text-secondary); font-size: 0.95rem;">' + escHtml(item.e) + '</div>' +
+          '</div>';
+      }
       function emptyBox(html) {
         return '<div class="wordlist-page p-4 text-center text-sm" style="color: var(--text-muted);">' + html + '</div>';
       }
@@ -4672,7 +4774,7 @@
           ? '<div class="wordlist-page rounded-2xl p-4 text-center font-semibold" style="background-color: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text);">' + html + '</div>'
           : emptyBox(html),
         pageHtml: (rows) => stackRowsHtml(rows.map(({ item, pos }) =>
-          '<div class="tap-word wrong-row rounded-xl px-3 py-2 min-w-0" data-list-pos="' + pos + '" data-base-bg="var(--error-bg)" title="Tap to hear · double-tap to highlight · hold for colors" style="border: 1.5px solid var(--error-border);">' +
+          '<div class="tap-word wrong-row rounded-xl px-3 py-2 min-w-0" data-list-pos="' + pos + '" title="Tap to hear · double-tap to highlight · hold for colors" style="border: 1.5px solid var(--error-border);">' +
           '<div class="flex flex-col items-start text-left min-w-0">' +
           '<span class="mark-word font-ko font-bold leading-snug w-full ' + WORD_WRAP_CLASS + '" style="color: var(--text-primary); font-size: ' + WORD_SIZE + ';">' + escHtml(item.k) + '</span>' +
           '<span class="rom-text wrap-any leading-snug w-full" style="color: var(--text-secondary); font-size: calc(10px + 3pt);">' + romWrapHtml(item.r) + '</span>' +
@@ -4711,29 +4813,7 @@
         },
         emptyAll: () => "No matching words.",
         emptyWrap: (html) => emptyBox(html),
-        pageHtml: (rows) => {
-          const colsHtml = romVisible
-            ? '<col style="width: 9%;"><col style="width: 29%;"><col style="width: 29%;"><col style="width: 33%;">'
-            : '<col style="width: 9%;"><col style="width: 45.5%;"><col style="width: 45.5%;">';
-          let body = "";
-          rows.forEach(({ item, idx, pos }) => {
-            body +=
-              '<tr class="tap-word" data-list-pos="' + pos + '" title="Tap to hear · double-tap to highlight · hold for colors" style="border-bottom: 1px solid var(--border-subtle);">' +
-              '<td class="py-2 pr-1 pl-1.5 font-mono-timer text-[11px]" style="color: var(--text-muted);">' + (idx + 1) + '</td>' +
-              '<td class="mark-word py-2 px-1.5 font-ko font-bold text-sm sm:text-base leading-snug" style="color: var(--text-primary);">' + escHtml(item.k) + '</td>' +
-              (romVisible ? '<td class="py-2 px-1.5 text-xs sm:text-sm leading-snug" style="color: var(--text-secondary);">' + romWrapHtml(item.r) + '</td>' : '') +
-              '<td class="py-2 pl-1.5 pr-1 text-xs sm:text-sm font-medium leading-snug" style="color: var(--text-primary);">' + escHtml(item.e) + '</td>' +
-              '</tr>';
-          });
-          return '<table class="wordlist-table text-left text-sm">' +
-            '<colgroup>' + colsHtml + '</colgroup>' +
-            '<thead><tr class="text-[10px] sm:text-xs uppercase tracking-wide" style="color: var(--text-secondary); border-bottom: 1px solid var(--border-subtle);">' +
-            '<th class="py-2 pr-1 pl-1.5 font-semibold">#</th>' +
-            '<th class="py-2 px-1.5 font-semibold">' + LANG.name + '</th>' +
-            (romVisible ? '<th class="py-2 px-1.5 font-semibold">' + LANG.romHeader + '</th>' : '') +
-            '<th class="py-2 pl-1.5 font-semibold">Meaning</th>' +
-            '</tr></thead><tbody>' + body + '</tbody></table>';
-        }
+        pageHtml: (rows) => stackRowsHtml(rows.map(({ item, pos }) => starStyleRow(item, pos)).join(""))
       });
 
       // 3) Starred Words — word + sound guide on the left, meaning on the right (same size)
@@ -4742,7 +4822,14 @@
         key: "star",
         title: "Starred Words",
         helpIntro: "Words you starred with ⭐ during the quiz. They stay here for this quiz until you un-star them.",
-        helpExtra: "<b>⭐ Starring</b><br>During the quiz, tap ⭐ at the top left of the word box.<br>Tap it again on that word to remove the star.",
+        helpExtra: "<b>⭐ Starring</b><br>During the quiz, tap ⭐ at the top left of the word box. Tap it again on that word to remove the star.<br><b>Remove a word</b> — press and hold it, then tap the red bin at the end of the colors.",
+        onDeleteWord: (item) => {
+          const marks = getSectionMarks("star");
+          if (marks[item.k]) { delete marks[item.k]; saveSectionMarks("star", marks); }
+          if (isStarred(item.k)) toggleStar(item);
+          starSection.render(true);
+          showToast("Removed from Starred Words");
+        },
         carouselId: "star-words-carousel",
         dotsId: "star-words-dots",
         indicatorId: "star-page-indicator",
@@ -4755,15 +4842,7 @@
         getItems: () => getStars().map((item, idx) => ({ item, idx })),
         emptyAll: () => "No starred words yet.<br>Tap ⭐ on the word box during the quiz to star a word.",
         emptyWrap: (html) => emptyBox(html),
-        pageHtml: (rows) => stackRowsHtml(rows.map(({ item, pos }) =>
-          '<div class="tap-word star-row rounded-xl px-3 py-2 min-w-0" data-list-pos="' + pos + '" data-base-bg="var(--bg-elevated)" title="Tap to hear · double-tap to highlight · hold for colors" style="border: 1px solid var(--border-subtle);">' +
-          '<div class="flex flex-col items-start text-left min-w-0">' +
-          '<span class="mark-word font-ko font-bold leading-snug w-full ' + WORD_WRAP_CLASS + '" style="color: var(--text-primary); font-size: 0.95rem;">' + escHtml(item.k) + '</span>' +
-          '<span class="rom-text wrap-any leading-snug w-full" style="color: var(--text-secondary); font-size: 0.78rem;">' + romWrapHtml(item.r) + '</span>' +
-          '</div>' +
-          '<div class="text-left font-semibold leading-snug min-w-0 wrap-words" style="color: var(--text-secondary); font-size: 0.95rem;">' + escHtml(item.e) + '</div>' +
-          '</div>'
-        ).join(""))
+        pageHtml: (rows) => stackRowsHtml(rows.map(({ item, pos }) => starStyleRow(item, pos)).join())
       });
 
       function endQuiz(timedOut) {
