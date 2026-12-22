@@ -1927,6 +1927,12 @@
       text-align: center;
     }
     .reset-opt small { font-size: 0.66rem; font-weight: 600; color: var(--text-muted); }
+    .reset-opt.reset-wipe {
+      width: 100%;
+      margin-bottom: 6px;
+      padding: 10px 8px;
+      font-size: 0.8rem;
+    }
     .reset-opt.selected { border-color: var(--error-border); background-color: var(--error-bg); color: var(--error-text); }
     .reset-opt.selected small { color: var(--error-text); }
     .reset-opt:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -4338,11 +4344,12 @@
           .map((c) => ({ c: c, n: vals.filter((m) => m.color === c.id).length }))
           .filter((x) => x.n > 0);
         const colorCount = usedColors.reduce((a, x) => a + x.n, 0);
-        if (!hlCount && !colorCount) {
-          showToast("Nothing to reset\nNo highlighted or color-coded words in this list yet");
+        const wipeCount = sec.onDeleteAll ? sec.countAll() : 0;
+        if (!hlCount && !colorCount && !wipeCount) {
+          showToast(sec.onDeleteAll ? "Nothing to reset\nNo starred words yet" : "Nothing to reset\nNo highlighted or color-coded words in this list yet");
           return;
         }
-        let option = hlCount && colorCount ? "both" : (hlCount ? "hl" : "color");
+        let option = hlCount && colorCount ? "both" : (hlCount ? "hl" : (colorCount ? "color" : "wipe"));
         const picked = new Set(usedColors.map((x) => x.c.id));
 
         resetSheetEl = document.createElement("div");
@@ -4350,8 +4357,11 @@
         resetSheetEl.innerHTML =
           '<div class="sheet" role="dialog" aria-modal="true" aria-label="Reset marks">' +
           '<div class="sheet-title">Reset ' + escHtml(sec.title) + '</div>' +
-          '<div class="sheet-sub">Choose what to delete. Words stay in the list.</div>' +
+          '<div class="sheet-sub">' + (sec.onDeleteAll ? 'Delete every starred word, or only their highlights or colors.' : 'Choose what to delete. Words stay in the list.') + '</div>' +
           '<div class="sheet-label">Delete</div>' +
+          (sec.onDeleteAll
+            ? '<button type="button" class="reset-opt reset-wipe" data-opt="wipe"' + (wipeCount ? "" : " disabled") + '>🗑 Delete all starred words<small>' + wipeCount + (wipeCount === 1 ? ' word' : ' words') + ' · clears the list and the ⭐ on the quiz cards</small></button>'
+            : '') +
           '<div class="reset-opts">' +
           '<button type="button" class="reset-opt" data-opt="hl"' + (hlCount ? "" : " disabled") + '>Highlighted<br>only<small>' + hlCount + (hlCount === 1 ? ' word' : ' words') + '</small></button>' +
           '<button type="button" class="reset-opt" data-opt="color"' + (colorCount ? "" : " disabled") + '>Color-coded<br>only<small>' + colorCount + (colorCount === 1 ? ' word' : ' words') + '</small></button>' +
@@ -4368,7 +4378,7 @@
         const colorsBox = resetSheetEl.querySelector(".reset-colors");
         const delBtn = resetSheetEl.querySelector(".sheet-delete");
         function drawColors() {
-          const useColors = option !== "hl";
+          const useColors = option !== "hl" && option !== "wipe";
           colorsBox.classList.toggle("off", !useColors || !usedColors.length);
           if (!usedColors.length) {
             colorsBox.innerHTML = '<span class="cloud-empty">No color-coded words</span>';
@@ -4383,8 +4393,9 @@
             colorsBox.innerHTML = html;
           }
           resetSheetEl.querySelectorAll(".reset-opt").forEach((b) => b.classList.toggle("selected", b.getAttribute("data-opt") === option));
-          const willDelete = (option !== "color" && hlCount > 0) || (option !== "hl" && picked.size > 0);
+          const willDelete = option === "wipe" || (option !== "color" && hlCount > 0) || (option !== "hl" && picked.size > 0);
           delBtn.disabled = !willDelete;
+          delBtn.textContent = option === "wipe" ? "Delete all" : "Delete";
         }
         drawColors();
 
@@ -4404,6 +4415,11 @@
         });
         resetSheetEl.querySelector(".sheet-cancel").addEventListener("click", closeResetSheet);
         delBtn.addEventListener("click", () => {
+          if (option === "wipe") {
+            closeResetSheet();
+            sec.onDeleteAll();
+            return;
+          }
           const m = getSectionMarks(sec.key);
           let hlGone = 0;
           let colorGone = 0;
@@ -4454,7 +4470,7 @@
           '<hr class="help-sep">' +
           helpItem(next(), '<b>Show</b><br><b>All</b> — every word.<br><b>Highlighted</b> — only highlighted words.<br><b>Color Code</b> — a line of the colors you used. Tap a color to see only those words, or <b>All</b> for every colored word.') +
           helpItem(next(), '<b>🔊 Sound button</b><br>On at the start. Tap once to <b>mute</b> tap-to-hear, tap again to turn it back on. ▶ Play all still works when muted.') +
-          helpItem(next(), '<b>Reset</b><br>Delete highlights only, colors only, or both. You can choose which colors to delete.') +
+          helpItem(next(), '<b>Reset</b><br>' + (sec.onDeleteAll ? '<b>Delete all starred words</b> empties this list and clears the ⭐ on the quiz cards.<br>Or delete ' : 'Delete ') + 'highlights only, colors only, or both. You can choose which colors to delete.') +
           helpItem(next(), '<b>R ' + ROM_NAME + '</b><br>Show or hide the ' + LANG.romPlural + '.') +
           (sec.helpExtra ? helpItem(next(), sec.helpExtra) : "") +
           '<hr class="help-sep">' +
@@ -4532,6 +4548,8 @@
           key: cfg.key,
           title: cfg.title,
           onDeleteWord: cfg.onDeleteWord || null,
+          onDeleteAll: cfg.onDeleteAll || null,
+          countAll: () => cfg.getItems().length,
           helpIntro: cfg.helpIntro,
           helpExtra: cfg.helpExtra || ""
         };
@@ -4741,13 +4759,15 @@
       function stackRowsHtml(rowsHtml) {
         return '<div class="flex flex-col gap-1.5">' + rowsHtml + '</div>';
       }
-      function starStyleRow(item, pos) {
+      function starStyleRow(item, pos, smaller) {
+        const wordSize = smaller ? "calc(0.95rem - 1pt)" : "0.95rem";
+        const romSize = smaller ? "calc(0.78rem - 1pt)" : "0.78rem";
         return '<div class="tap-word star-row rounded-xl px-3 py-2 min-w-0" data-list-pos="' + pos + '" data-base-bg="var(--bg-elevated)" title="Tap to hear · double-tap to highlight · hold for colors" style="border: 1px solid var(--border-subtle);">' +
           '<div class="flex flex-col items-start text-left min-w-0">' +
-          '<span class="mark-word font-ko font-bold leading-snug w-full ' + WORD_WRAP_CLASS + '" style="color: var(--text-primary); font-size: 0.95rem;">' + escHtml(item.k) + '</span>' +
-          '<span class="rom-text wrap-any leading-snug w-full" style="color: var(--text-secondary); font-size: 0.78rem;">' + romWrapHtml(item.r) + '</span>' +
+          '<span class="mark-word font-ko font-bold leading-snug w-full ' + WORD_WRAP_CLASS + '" style="color: var(--text-primary); font-size: ' + wordSize + ';">' + escHtml(item.k) + '</span>' +
+          '<span class="rom-text wrap-any leading-snug w-full" style="color: var(--text-secondary); font-size: ' + romSize + ';">' + romWrapHtml(item.r) + '</span>' +
           '</div>' +
-          '<div class="text-left font-semibold leading-snug min-w-0 wrap-words" style="color: var(--text-secondary); font-size: 0.95rem;">' + escHtml(item.e) + '</div>' +
+          '<div class="text-left font-semibold leading-snug min-w-0 wrap-words" style="color: var(--text-secondary); font-size: ' + wordSize + ';">' + escHtml(item.e) + '</div>' +
           '</div>';
       }
       function emptyBox(html) {
@@ -4813,7 +4833,7 @@
         },
         emptyAll: () => "No matching words.",
         emptyWrap: (html) => emptyBox(html),
-        pageHtml: (rows) => stackRowsHtml(rows.map(({ item, pos }) => starStyleRow(item, pos)).join(""))
+        pageHtml: (rows) => stackRowsHtml(rows.map(({ item, pos }) => starStyleRow(item, pos, true)).join(""))
       });
 
       // 3) Starred Words — word + sound guide on the left, meaning on the right (same size)
@@ -4823,6 +4843,16 @@
         title: "Starred Words",
         helpIntro: "Words you starred with ⭐ during the quiz. They stay here for this quiz until you un-star them.",
         helpExtra: "<b>⭐ Starring</b><br>During the quiz, tap ⭐ at the top left of the word box. Tap it again on that word to remove the star.<br><b>Remove a word</b> — press and hold it, then tap the red bin at the end of the colors.",
+        onDeleteAll: () => {
+          if (selectedQuiz) {
+            const all = readJson(STAR_STORAGE_KEY, {});
+            delete all[selectedQuiz.id];
+            writeJson(STAR_STORAGE_KEY, all);
+            saveSectionMarks("star", {});
+          }
+          starSection.render(false);
+          showToast("All starred words deleted\nStars on the quiz cards are cleared too");
+        },
         onDeleteWord: (item) => {
           const marks = getSectionMarks("star");
           if (marks[item.k]) { delete marks[item.k]; saveSectionMarks("star", marks); }
@@ -4842,7 +4872,7 @@
         getItems: () => getStars().map((item, idx) => ({ item, idx })),
         emptyAll: () => "No starred words yet.<br>Tap ⭐ on the word box during the quiz to star a word.",
         emptyWrap: (html) => emptyBox(html),
-        pageHtml: (rows) => stackRowsHtml(rows.map(({ item, pos }) => starStyleRow(item, pos)).join())
+        pageHtml: (rows) => stackRowsHtml(rows.map(({ item, pos }) => starStyleRow(item, pos)).join(""))
       });
 
       function endQuiz(timedOut) {
