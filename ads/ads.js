@@ -72,15 +72,23 @@ const AD_SLIDE_COUNT = 10;
 const AD_SPEED_MS = { header: 4000, mid: 4600, bottom: 4500 };
 
 // 5) How the picture fills the ad box:
-//    "cover"   = fills the whole box (edges may be cut a little on wide screens)
+//    "cover"   = fills the whole box (a picture with a different shape gets its edges cut)
 //    "contain" = always shows the whole picture (may leave empty bars)
 const AD_FIT = "cover";
 
 // 6) File types the app looks for, in this order.
 const AD_FILE_TYPES = ["jpeg", "jpg", "png", "gif", "webp", "avif", "svg", "mp4", "webm"];
 
-// 7) Recommended picture sizes (shown here only as a reminder):
-//    header: 640 x 160 px   |   mid and bottom: 640 x 360 px
+// 7) Shape of each ad box (width / height). The box keeps this shape on every
+//    screen size, so a picture with the same shape shows in full with no cropping.
+//    header: 4 / 1  -> make pictures 640 x 160 px (or 1280 x 320, 2048 x 512)
+//    mid and bottom: 16 / 9 -> make pictures 640 x 360 px (or 1280 x 720, 1344 x 756)
+const AD_SHAPE = { header: "4 / 1", mid: "16 / 9", bottom: "16 / 9" };
+
+// 8) Show the app's small "AD" badge on top of sponsor pictures?
+//    false = hide it when a picture is showing (use this if pictures already say "Sponsored")
+//    true  = always show it
+const AD_SHOW_BADGE_ON_PICTURES = true;
 
 /* ====================== PART B: DO NOT CHANGE BELOW ====================== */
 (function () {
@@ -110,11 +118,13 @@ const AD_FILE_TYPES = ["jpeg", "jpg", "png", "gif", "webp", "avif", "svg", "mp4"
 
   // ---------- styles for the ad sliders ----------
   const css = `
-    .ad-carousel-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .ad-viewport { width: 100%; height: 80px; border-radius: 16px; overflow: hidden; background-color: var(--bg-card);
+    .ad-carousel-wrap { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .ad-viewport { width: 100%; max-width: 100%; aspect-ratio: ${AD_SHAPE.header}; border-radius: 16px; overflow: hidden; background-color: var(--bg-card);
       border: 1.5px dashed var(--border-subtle); position: relative; touch-action: pan-y; }
     .ad-viewport.has-media { border-style: solid; }
-    .ad-viewport-bottom { height: 180px; }
+    ${AD_SHOW_BADGE_ON_PICTURES ? '' : '.ad-viewport.has-media .ad-badge { display: none; }'}
+    .ad-viewport-bottom { aspect-ratio: ${AD_SHAPE.bottom}; }
+    #ad-mid-viewport { aspect-ratio: ${AD_SHAPE.mid}; }
     .ad-track { display: flex; width: 100%; height: 100%; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
     .ad-slide { flex: 0 0 100%; width: 100%; height: 100%; position: relative; user-select: none; }
     .ad-link { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; text-decoration: none; color: inherit; }
